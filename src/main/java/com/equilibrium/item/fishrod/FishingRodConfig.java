@@ -15,6 +15,7 @@ public class FishingRodConfig {
 
     public static final List<Item> FISHING_ROD_ITEMS = List.of(
             Items.FISHING_ROD,
+            FLINT_FISHING_ROD.get(),
             COPPER_FISHING_ROD.get(),
             SILVER_FISHING_ROD.get(),
             GOLD_FISHING_ROD.get(),
