@@ -2,9 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": {
-      "item": "miteequilibrium:gold"
-    },
     "S": {
       "item": "minecraft:stick"
     },
@@ -16,7 +13,7 @@
     }
   },
   "pattern": [
-    "  H",
+    "  S",
     " SX",
     "SFX"
   ],
