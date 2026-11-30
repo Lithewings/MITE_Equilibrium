@@ -322,8 +322,8 @@ public abstract class PlayerEntityMixin extends LivingEntity {
             interactionRange += 1.5f;
         }
 
-        if(!this.level().isClientSide)
-            this.displayClientMessage(Component.nullToEmpty("你的生物交互距离为"+interactionRange),true);
+//        if(!this.level().isClientSide)
+//            this.displayClientMessage(Component.nullToEmpty("你的生物交互距离为"+interactionRange),true);
 
         cir.setReturnValue(interactionRange);
     }
