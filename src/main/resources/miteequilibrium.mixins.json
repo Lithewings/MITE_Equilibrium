@@ -89,6 +89,7 @@
   },
   "client": [
     "crafttime.CraftingTimeInformationWithClientPlayerEntity",
+    "crafttime.InventoryCraftingLevelLimit",
     "crafttime.RecipeBookMixin",
     "player.ClientPlayerEntityMixin",
     "render.entity_renderer.FishingBobberEntityRendererMixin",
