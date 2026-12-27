@@ -29,7 +29,7 @@ public class AdvancementRemover {
         Set<Identifier> minecraftAdvancements = new HashSet<>();
         for (PlacedAdvancement advancement : advancementManager.getAdvancements()) {
             Identifier id = advancement.getAdvancementEntry().id();
-            if(!Objects.equals(id.getNamespace(), MOD_ID)){
+            if ("minecraft".equals(id.getNamespace())) {
                 minecraftAdvancements.add(id);
             }
         }
