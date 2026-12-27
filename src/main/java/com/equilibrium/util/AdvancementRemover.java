@@ -28,7 +28,7 @@ public class AdvancementRemover {
         Set<ResourceLocation> minecraftAdvancements = new HashSet<>();
         for (AdvancementNode advancement : advancementManager.nodes()) {
             ResourceLocation id = advancement.holder().id();
-            if(!Objects.equals(id.getNamespace(), MOD_ID)){
+            if ("minecraft".equals(id.getNamespace())){
                 minecraftAdvancements.add(id);
             }
         }
