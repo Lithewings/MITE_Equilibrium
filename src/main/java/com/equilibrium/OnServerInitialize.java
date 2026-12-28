@@ -1,5 +1,10 @@
 package com.equilibrium;
 
+import com.equilibrium.worldgen.classic.ClassicBiomeSource;
+import com.equilibrium.worldgen.classic.ClassicChunkGenerator;
+import com.equilibrium.worldgen.classic.ClassicOreFeature;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import com.equilibrium.block.ModBlocksRegistry;
 import com.equilibrium.block.ModBlocksRegistry2;
 import com.equilibrium.block.furnace_and_its_entity.FurnaceEntityRegistry;
@@ -20,6 +25,10 @@ import com.equilibrium.util.AdvancementRemover;
 import com.equilibrium.util.BooleanStorageUtil;
 import com.equilibrium.util.XpHashMap;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Identifier;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -156,7 +165,7 @@ public class OnServerInitialize implements ModInitializer {
 
             @Override
             public int getResourceVersion(ResourceType type) {
-                return 34;
+                return type == ResourceType.SERVER_DATA ? SharedConstants.DATA_PACK_VERSION : SharedConstants.RESOURCE_PACK_VERSION;
             }
 
             @Override
@@ -169,6 +178,19 @@ public class OnServerInitialize implements ModInitializer {
                 return true;
             }
         };
+        Registry.register(Registries.BIOME_SOURCE, ClassicBiomeSource.ID, ClassicBiomeSource.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, ClassicBiomeSource.ID, ClassicChunkGenerator.CODEC);
+        Registry.register(Registries.FEATURE, Identifier.of(MOD_ID, "classic_ores"), new ClassicOreFeature());
+
+        // 核心包提供维度、群系等注册项，必须启用。玩家仍可调整它与其他数据包的优先级。
+        if (!ResourceManagerHelper.registerBuiltinResourcePack(
+                Identifier.of(MOD_ID, "core"),
+                FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow(),
+                Text.translatableWithFallback("pack.miteequilibrium.core.name", "MITE:Equilibrium | Core"),
+                ResourcePackActivationType.ALWAYS_ENABLED)) {
+            throw new IllegalStateException("Missing built-in data pack: miteequilibrium:core");
+        }
+
         //难度词条
         initDifficultyEntryGameRules();
 

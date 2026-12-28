@@ -1,5 +1,10 @@
 package com.equilibrium.server_and_client.client;
 
+import com.equilibrium.worldgen.classic.ClassicBiomeSource;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.world.gen.WorldPreset;
+import net.minecraft.world.gen.WorldPresets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -51,14 +56,38 @@ public class NewWorldTab extends GridScreenTab {
     public NewWorldTab(CreateWorldScreen createWorldScreen, TextRenderer textRenderer) {
         super(WORLD_TAB_TITLE_TEXT);
         GridWidget.Adder adder = this.grid.setColumnSpacing(10).setRowSpacing(8).createAdder(2);
+        // 通关前只开放默认和复古。数据包重载后从新注册表获取预设，避免沿用过期的群系引用。
+        CyclingButtonWidget.Values<WorldCreator.WorldType> choices = new CyclingButtonWidget.Values<>() {
+            @Override
+            public List<WorldCreator.WorldType> getCurrent() {
+                Registry<WorldPreset> presets = createWorldScreen.worldCreator.getGeneratorOptionsHolder()
+                        .getCombinedRegistryManager().get(RegistryKeys.WORLD_PRESET);
+                List<WorldCreator.WorldType> types = new ArrayList<>(2);
+                types.add(new WorldCreator.WorldType(presets.entryOf(WorldPresets.DEFAULT)));
+                presets.getEntry(ClassicBiomeSource.ID).ifPresent(entry -> types.add(new WorldCreator.WorldType(entry)));
+                return types;
+            }
+
+            @Override
+            public List<WorldCreator.WorldType> getDefaults() {
+                return this.getCurrent();
+            }
+        };
         CyclingButtonWidget<WorldCreator.WorldType> cyclingButtonWidget = adder.add(
                 CyclingButtonWidget.<WorldCreator.WorldType>builder(WorldCreator.WorldType::getName)
-                        .values(createWorldScreen.worldCreator.getNormalWorldTypes().getFirst())
+                        .values(choices)
                         .build(0, 0, 150, 20, Text.translatable("selectWorld.mapType"), (button, worldType) -> createWorldScreen.worldCreator.setWorldType(worldType))
         );
-        cyclingButtonWidget.setValue(createWorldScreen.worldCreator.getWorldType());
-
-        cyclingButtonWidget.active=false;
+        Consumer<WorldCreator> refreshTypes = creator -> {
+            List<WorldCreator.WorldType> types = choices.getCurrent();
+            if (!types.contains(creator.getWorldType())) {
+                creator.setWorldType(types.getFirst());
+            }
+            cyclingButtonWidget.setValue(creator.getWorldType());
+            cyclingButtonWidget.active = types.size() > 1;
+        };
+        refreshTypes.accept(createWorldScreen.worldCreator);
+        createWorldScreen.worldCreator.addListener(refreshTypes);
         this.customizeButton = adder.add(ButtonWidget.builder(Text.translatable("selectWorld.customizeType"), button -> this.openCustomizeScreen(createWorldScreen)).build());
         createWorldScreen.worldCreator.addListener(creator -> this.customizeButton.active = !creator.isDebug() && creator.getLevelScreenProvider() != null);
         this.seedField = new TextFieldWidget(textRenderer, 308, 20, Text.translatable("selectWorld.enterSeed")) {

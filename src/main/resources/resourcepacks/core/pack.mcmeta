@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": {
+      "translate": "pack.miteequilibrium.core.description",
+      "fallback": "Game rules, vanilla overrides and classic biomes. Higher packs take priority."
+    }
+  }
+}

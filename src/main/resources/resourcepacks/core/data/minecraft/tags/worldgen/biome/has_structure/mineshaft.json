@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/plains",
+    "miteequilibrium:classic/desert",
+    "miteequilibrium:classic/swamp",
+    "miteequilibrium:classic/ice_plains",
+    "miteequilibrium:classic/ice_mountains",
+    "miteequilibrium:classic/desert_hills"
+  ]
+}

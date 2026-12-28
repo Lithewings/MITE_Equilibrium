@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/swamp",
+    "miteequilibrium:classic/beach",
+    "miteequilibrium:classic/jungle",
+    "miteequilibrium:classic/jungle_hills"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/taiga",
+    "miteequilibrium:classic/frozen_ocean",
+    "miteequilibrium:classic/frozen_river",
+    "miteequilibrium:classic/ice_plains",
+    "miteequilibrium:classic/ice_mountains",
+    "miteequilibrium:classic/taiga_hills"
+  ]
+}
