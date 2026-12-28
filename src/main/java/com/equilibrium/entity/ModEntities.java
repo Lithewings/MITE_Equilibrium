@@ -1,5 +1,7 @@
 package com.equilibrium.entity;
 
+import com.equilibrium.entity.goal.SkeletonBowAttackGoal;
+import com.equilibrium.entity.projectile.WebProjectileEntity;
 import com.equilibrium.entity.mob.*;
 import com.equilibrium.entity.mob.earth_elemental.*;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -64,6 +66,11 @@ public class ModEntities {
             Identifier.of(MOD_ID, "fire_elemental"),
             EntityType.Builder.create(FireElementalEntity::new, SpawnGroup.MONSTER).allowSpawningInside(Blocks.LAVA).dimensions(0.75f, 1.95f).build());
 
+
+    public static final EntityType<WebProjectileEntity> THROWN_WEB = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of(MOD_ID, "thrown_web"),
+            EntityType.Builder.<WebProjectileEntity>create(WebProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10).build());
 
     public static final EntityType<WoodenSpiderEntity> WOODEN_SPIDER = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of(MOD_ID, "wooden_spider"),
@@ -160,6 +167,7 @@ public class ModEntities {
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 20));
 
         FabricDefaultAttributeRegistry.register(LONG_DEAD, HostileEntity.createHostileAttributes()
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, SkeletonBowAttackGoal.RANGE)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25F)
                 .add(EntityAttributes.GENERIC_ARMOR, 2.0)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.5));

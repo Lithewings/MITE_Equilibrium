@@ -1,5 +1,6 @@
 package com.equilibrium.entity.mob;
 
+import com.equilibrium.entity.goal.SkeletonBowAttackGoal;
 import com.equilibrium.entity.goal.MeleeAttackGoalApplyAttackRange;
 import com.equilibrium.tags.ModItemTags;
 import net.minecraft.block.BlockState;
@@ -33,12 +34,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
-import java.util.EnumSet;
 
 public abstract class ModAbstractSkeletonEntity extends HostileEntity implements RangedAttackMob {
-    private static final int HARD_ATTACK_INTERVAL = 20;
-    private static final int REGULAR_ATTACK_INTERVAL = 40;
-    private final BowAttackGoal<ModAbstractSkeletonEntity> bowAttackGoal = new BowAttackGoal<>(this, 1.0, 20, 15.0F);
+    private final SkeletonBowAttackGoal<ModAbstractSkeletonEntity> bowAttackGoal = new SkeletonBowAttackGoal<>(this);
     private final MeleeAttackGoalApplyAttackRange meleeAttackGoal = new MeleeAttackGoalApplyAttackRange(this, 1.2, true,1.5f) {
         @Override
         public void stop() {
@@ -157,14 +155,11 @@ public abstract class ModAbstractSkeletonEntity extends HostileEntity implements
         if (this.getWorld() != null && !this.getWorld().isClient) {
             this.goalSelector.remove(this.meleeAttackGoal);
             this.goalSelector.remove(this.bowAttackGoal);
-            ItemStack itemStack = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
-            if (itemStack.isOf(Items.BOW)) {
-                int i = this.getHardAttackInterval();
-                if (this.getWorld().getDifficulty() != Difficulty.HARD) {
-                    i = this.getRegularAttackInterval();
-                }
-
-                this.bowAttackGoal.setAttackInterval(i);
+            ItemStack bow = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
+            if (bow.isOf(Items.BOW)) {
+                int attackInterval = this.getWorld().getDifficulty() == Difficulty.HARD
+                        ? this.getHardAttackInterval() : this.getRegularAttackInterval();
+                this.bowAttackGoal.setAttackInterval(attackInterval);
                 this.goalSelector.add(4, this.bowAttackGoal);
             } else {
                 this.goalSelector.add(4, this.meleeAttackGoal);
@@ -173,25 +168,25 @@ public abstract class ModAbstractSkeletonEntity extends HostileEntity implements
     }
 
     protected int getHardAttackInterval() {
-        return 20;
+        return SkeletonBowAttackGoal.HARD_COOLDOWN_TICKS;
     }
 
     protected int getRegularAttackInterval() {
-        return 40;
+        return SkeletonBowAttackGoal.REGULAR_COOLDOWN_TICKS;
     }
 
     @Override
     public void shootAt(LivingEntity target, float pullProgress) {
-        ItemStack itemStack = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
-        ItemStack itemStack2 = this.getProjectileType(itemStack);
-        PersistentProjectileEntity persistentProjectileEntity = this.createArrowProjectile(itemStack2, pullProgress, itemStack);
-        double d = target.getX() - this.getX();
-        double e = target.getBodyY(0.3333333333333333) - persistentProjectileEntity.getY();
-        double f = target.getZ() - this.getZ();
-        double g = Math.sqrt(d * d + f * f);
-        persistentProjectileEntity.setVelocity(d, e + g * 0.2F, f, 1.6F, (float)(14 - this.getWorld().getDifficulty().getId() * 4));
+        ItemStack bow = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
+        ItemStack arrowStack = this.getProjectileType(bow);
+        PersistentProjectileEntity arrow = this.createArrowProjectile(arrowStack, pullProgress, bow);
+        this.bowAttackGoal.aim(arrow, target, 1.6F, this.getArrowSpread());
         this.playSound(SoundEvents.ENTITY_SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.getWorld().spawnEntity(persistentProjectileEntity);
+        this.getWorld().spawnEntity(arrow);
+    }
+
+    protected float getArrowSpread() {
+        return 14 - this.getWorld().getDifficulty().getId() * 4;
     }
 
     protected PersistentProjectileEntity createArrowProjectile(ItemStack arrow, float damageModifier, @Nullable ItemStack shotFrom) {
@@ -219,152 +214,5 @@ public abstract class ModAbstractSkeletonEntity extends HostileEntity implements
 
     public boolean isShaking() {
         return this.isFrozen();
-    }
-
-
-
-    class BowAttackGoal<T extends HostileEntity & RangedAttackMob> extends Goal {
-        private final T actor;
-        private final double speed;
-        private int attackInterval;
-        private final float squaredRange;
-        private int cooldown = -1;
-        private int targetSeeingTicker;
-        private boolean movingToLeft;
-        private boolean backward;
-        private int combatTicks = -1;
-
-        public BowAttackGoal(T actor, double speed, int attackInterval, float range) {
-            this.actor = actor;
-            this.speed = speed;
-            this.attackInterval = attackInterval;
-            this.squaredRange = range * range;
-            this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
-        }
-
-        public void setAttackInterval(int attackInterval) {
-            this.attackInterval = attackInterval;
-        }
-
-        @Override
-        public boolean canStart() {
-            return this.actor.getTarget() == null ? false : this.isHoldingBow();
-        }
-
-        protected boolean isHoldingBow() {
-            return this.actor.isHolding(Items.BOW);
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            return (this.canStart() || !this.actor.getNavigation().isIdle()) && this.isHoldingBow();
-        }
-
-        @Override
-        public void start() {
-            super.start();
-            this.actor.setAttacking(true);
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
-            this.actor.setAttacking(false);
-            this.targetSeeingTicker = 0;
-            this.cooldown = -1;
-            this.actor.clearActiveItem();
-        }
-
-        @Override
-        public boolean shouldRunEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity livingEntity = this.actor.getTarget();
-            if (livingEntity != null) {
-                double d = this.actor.squaredDistanceTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-                boolean canSeeTarget = this.actor.getVisibilityCache().canSee(livingEntity);
-                boolean wasSeeingTarget = this.targetSeeingTicker > 0;
-
-                if (canSeeTarget != wasSeeingTarget) {
-                    this.targetSeeingTicker = 0;
-                }
-
-                if (canSeeTarget) {
-                    this.targetSeeingTicker++;
-                } else {
-                    this.targetSeeingTicker--;
-                }
-
-                // 如果看不到目标，使用导航移动到目标位置
-                if (!canSeeTarget) {
-                    this.actor.getNavigation().startMovingTo(livingEntity, this.speed);
-                    this.combatTicks = -1;
-                } else {
-                    // 能看到目标，根据距离决定行为
-                    if (d < (double)(this.squaredRange * 0.25F)) {
-                        // 距离太近：一边向后撤退一边射箭
-                        this.actor.getNavigation().stop(); // 停止导航移动
-
-                        // 向后移动拉开距离
-                        this.actor.getMoveControl().strafeTo(-1F, 0);
-
-                        // 保持战斗状态，允许射箭
-                        if (this.targetSeeingTicker >= 10) { // 降低阈值，更快进入射击状态
-                            this.combatTicks = Math.max(this.combatTicks, 0);
-                        }
-
-                        // 始终看向目标
-                        this.actor.lookAtEntity(livingEntity, 30.0F, 30.0F);
-                    } else if (d <= (double)this.squaredRange && this.targetSeeingTicker >= 20) {
-                        // 在理想攻击范围内且看到目标一段时间：进入战斗状态
-                        this.actor.getNavigation().stop();
-                        this.combatTicks++;
-
-                        // 调整位置保持理想距离
-                        if (d > (double)(this.squaredRange * 0.75F)) {
-                            this.actor.getMoveControl().strafeTo(1.0F, 0);
-                        } else if (d < (double)(this.squaredRange * 0.5F)) {
-                            this.actor.getMoveControl().strafeTo(-1.0F, 0);
-                        } else {
-                            this.actor.getMoveControl().strafeTo(0, 0);
-                        }
-
-                        this.actor.lookAtEntity(livingEntity, 30.0F, 30.0F);
-                    } else {
-                        // 在攻击范围外或刚看到目标：直接走向目标
-                        this.actor.getNavigation().startMovingTo(livingEntity, this.speed);
-                        this.combatTicks = -1;
-                        this.actor.getLookControl().lookAt(livingEntity, 30.0F, 30.0F);
-                    }
-                }
-
-                // 重置战斗计时器
-                if (this.combatTicks >= 20) {
-                    this.combatTicks = 0;
-                }
-
-                // 射击逻辑
-                if (this.actor.isUsingItem()) {
-                    if (!canSeeTarget && this.targetSeeingTicker < -60) {
-                        this.actor.clearActiveItem();
-                    } else if (canSeeTarget) {
-                        int i = this.actor.getItemUseTime();
-                        if (i >= 20) {
-                            this.actor.clearActiveItem();
-                            this.actor.shootAt(livingEntity, BowItem.getPullProgress(i));
-                            this.cooldown = this.attackInterval;
-                        }
-                    }
-                } else if (--this.cooldown <= 0 && this.targetSeeingTicker >= -60) {
-                    // 允许在撤退时射箭：只要能看到目标就可以开始拉弓
-                    if (canSeeTarget) {
-                        this.actor.setCurrentHand(ProjectileUtil.getHandPossiblyHolding(this.actor, Items.BOW));
-                    }
-                }
-            }
-        }
     }
 }
