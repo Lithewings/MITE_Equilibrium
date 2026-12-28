@@ -1,5 +1,6 @@
 package com.equilibrium.block.enchanting_table;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -114,7 +115,7 @@ public class ModEnchantmentScreen extends AbstractContainerScreen<ModEnchantment
                 int p = 86 - this.font.width(string);
                 FormattedText stringVisitable = EnchantmentNames.getInstance().getRandomName(this.font, p);
                 int q = 6839882;
-                if ((k < l + 1 || this.minecraft.player.totalExperience < o) && !this.minecraft.player.getAbilities().instabuild) {
+                if ((k < l + 1 || PlayerExperienceHelper.getTotalExperience(this.minecraft.player) < o) && !this.minecraft.player.getAbilities().instabuild) {
                     RenderSystem.enableBlend();
                     context.blitSprite(ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     context.blitSprite(LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
@@ -187,7 +188,7 @@ public class ModEnchantmentScreen extends AbstractContainerScreen<ModEnchantment
                             Enchantment.getFullname(optional.get(), l)).withStyle(ChatFormatting.WHITE));
                     if (!bl) {
                         list.add(CommonComponents.EMPTY);
-                        if (this.minecraft.player.totalExperience < k) {
+                        if (PlayerExperienceHelper.getTotalExperience(this.minecraft.player) < k) {
                             list.add(Component.translatable("container.xp.requirement", this.menu.enchantmentPower[j])
                                     .withStyle(ChatFormatting.RED));
                         } else {

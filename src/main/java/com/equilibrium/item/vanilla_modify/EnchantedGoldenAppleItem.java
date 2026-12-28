@@ -1,5 +1,6 @@
 package com.equilibrium.item.vanilla_modify;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,6 @@ public class EnchantedGoldenAppleItem extends Item {
     @Override
     public void onCraftedBy(ItemStack stack, Level level, Player player) {
         super.onCraftedBy(stack, level, player);
-        player.giveExperiencePoints(-200);
+        PlayerExperienceHelper.addExperience(player, -200);
     }
 }

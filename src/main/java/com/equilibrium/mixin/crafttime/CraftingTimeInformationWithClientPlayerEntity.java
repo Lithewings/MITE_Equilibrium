@@ -1,5 +1,7 @@
 package com.equilibrium.mixin.crafttime;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
+import com.equilibrium.player_level.PlayerLevelBonus;
 import com.equilibrium.block.crafting_table.CraftTimeController;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
@@ -7,7 +9,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -82,7 +83,7 @@ public class CraftingTimeInformationWithClientPlayerEntity extends AbstractClien
 	public boolean isCraftTickFinished() {
 		if (this.isCrafting()) {
 			if (this.getCraftTimeCost() < this.getCraftStage()) {
-				this.craftTimeCost += getCraftingSpeed(this);
+				this.craftTimeCost += PlayerLevelBonus.getCraftingSpeedMultiplier(PlayerExperienceHelper.getLevel(this));
 			} else if (this.getCraftTimeCost() >= this.getCraftStage()) {
 				//合成结束播放声音
 				this.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.1F, 1f);
@@ -91,13 +92,5 @@ public class CraftingTimeInformationWithClientPlayerEntity extends AbstractClien
 			}
 		}
 		return false;
-	}
-
-	@Unique
-	//利用玩家经验进行合成加速
-	public float getCraftingSpeed(Player player) {
-		float speed = 1F;
-		speed += 0.05F * Math.min(200, player.experienceLevel);
-		return speed;
 	}
 }

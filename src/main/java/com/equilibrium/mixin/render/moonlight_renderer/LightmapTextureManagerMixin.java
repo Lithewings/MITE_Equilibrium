@@ -1,5 +1,7 @@
 package com.equilibrium.mixin.render.moonlight_renderer;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
+import com.equilibrium.player_level.PlayerLevelBonus;
 import com.equilibrium.server_and_client.server.moonphase_tasks.MoonlightController;
 import com.equilibrium.server_and_client.server.moonphase_tasks.WorldMoonPhasesSelector;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -162,7 +164,7 @@ public abstract class LightmapTextureManagerMixin {
                         //夜视增益
                         //新建集合
                         //100级时获得最大增益值
-                        float nightVision = Math.clamp((this.minecraft.player.experienceLevel)*0.01F,0,1);
+                        float nightVision = PlayerLevelBonus.getNightVisionBonus(PlayerExperienceHelper.getLevel(this.minecraft.player));
                         if(!getGameBooleanRuleFromClient(DISABLE_ALWAYS_NIGHT_VISION)&& getReceiveNightVision())
                             nightVision=100;
 

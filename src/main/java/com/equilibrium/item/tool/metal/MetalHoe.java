@@ -1,5 +1,6 @@
 package com.equilibrium.item.tool.metal;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.equilibrium.server_and_client.server.event.CraftingMetalPickAxeCallback;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
@@ -175,7 +176,7 @@ public class MetalHoe extends TieredItem implements AdditionalAttribute{
     public void onCraftedBy(ItemStack stack, Level world, Player player) {
         InteractionResult result = CraftingMetalPickAxeCallback.EVENT.invoker().interact(world,player);
         if(!player.level().isClientSide())
-            player.giveExperiencePoints(-xpCost(this.getTier(),getDurabilityLevel(stack)));
+            PlayerExperienceHelper.addExperience(player, -xpCost(this.getTier(),getDurabilityLevel(stack)));
 //        if(getDurabilityLevel()==1)
 //        player.sendMessage(Text.of("This DurabilityLevel is :"+getDurabilityLevel(stack)));
 

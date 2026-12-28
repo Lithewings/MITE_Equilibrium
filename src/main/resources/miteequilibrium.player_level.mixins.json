@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "com.equilibrium.player_level.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerExperienceMixin",
+    "PlayerLevelAttributeMixin",
+    "PlayerLevelHungerMixin",
+    "PlayerLevelRespawnMixin",
+    "ServerPlayerExperienceMixin",
+    "CoinCraftingResultMixin",
+    "CoinCraftingCostMixin"
+  ],
+  "client": [
+    "PlayerLevelHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

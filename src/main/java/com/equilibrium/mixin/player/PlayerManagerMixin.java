@@ -11,7 +11,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
@@ -22,7 +21,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -72,18 +70,5 @@ public abstract class PlayerManagerMixin {
             }
         }
 
-    }
-
-
-    @Inject(method = "respawn", at = @At("TAIL"), cancellable = true)
-    public void respawnPlayer(ServerPlayer player, boolean alive, Entity.RemovalReason removalReason, CallbackInfoReturnable<ServerPlayer> cir) {
-        ServerPlayer serverPlayerEntity = cir.getReturnValue();
-        if(serverPlayerEntity.totalExperience==0) {
-            serverPlayerEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1200, 2), null);
-            serverPlayerEntity.addEffect(new MobEffectInstance(MobEffects.SATURATION, 1200, 2), null);
-            serverPlayerEntity.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1200), null);
-            serverPlayerEntity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 1200, 2), null);
-            cir.setReturnValue(serverPlayerEntity);
-        }
     }
 }

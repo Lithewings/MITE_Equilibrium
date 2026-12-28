@@ -1,5 +1,6 @@
 package com.equilibrium.entity.mob;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -86,7 +87,7 @@ public class WightEntity extends Zombie{
     public void setLastHurtMob(Entity target) {
         super.setLastHurtMob(target);
         if (target instanceof Player player) {
-            player.giveExperiencePoints(-50);
+            PlayerExperienceHelper.addExperience(player, -50);
             //随机音调
             player.level().playSound(this, BlockPos.containing(this.position()), SoundEvents.PLAYER_BREATH,HOSTILE, 1F, (float) Math.clamp((1 + this.getRandom().nextDouble()), 1, 1.3));
         }

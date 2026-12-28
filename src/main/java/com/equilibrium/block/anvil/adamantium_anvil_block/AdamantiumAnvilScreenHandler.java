@@ -1,5 +1,6 @@
 package com.equilibrium.block.anvil.adamantium_anvil_block;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.equilibrium.OnServerInitialize;
 import com.equilibrium.block.ModBlockScreenTypesRegister;
 import com.equilibrium.block.anvil.AnvilRepairUtil;
@@ -64,7 +65,7 @@ public class AdamantiumAnvilScreenHandler extends ItemCombinerMenu {
     @Override
     protected boolean mayPickup(Player player, boolean present) {
 
-        boolean preCondition =  (player.hasInfiniteMaterials() || player.experienceLevel >= this.levelCost.get()) && this.levelCost.get() > 0;
+        boolean preCondition =  (player.hasInfiniteMaterials() || PlayerExperienceHelper.getLevel(player) >= this.levelCost.get()) && this.levelCost.get() > 0;
         //以下条件不可以满足,否则不接受本次铁砧操作
         boolean additionalCondition = (this.inputSlots.getItem(0).is(Items.BUCKET)&&this.inputSlots.getItem(0).getCount()>1);
 

@@ -1,5 +1,6 @@
 package com.equilibrium.block.enchanting_table;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.equilibrium.block.ModBlockScreenTypesRegister;
 import com.equilibrium.block.miscellaneous.MiscellaneousBlocks;
 import com.mojang.datafixers.util.Pair;
@@ -200,7 +201,7 @@ public class ModEnchantmentScreenHandler extends AbstractContainerMenu {
             ItemStack lapisStack = this.inventory.getItem(1);
             if (!lapisStack.isEmpty() && lapisStack.is(Items.LAPIS_LAZULI)) {
                 // 检查玩家经验是否足够
-                if (player.totalExperience >= 150 || player.isCreative()) {
+                if (PlayerExperienceHelper.getTotalExperience(player) >= 150 || player.isCreative()) {
                     // 消耗一个青金石
                     lapisStack.consume(1,player);
                     if (lapisStack.isEmpty()) {
@@ -208,7 +209,7 @@ public class ModEnchantmentScreenHandler extends AbstractContainerMenu {
                     }
                     // 扣除经验（非创造模式）
                     if (!player.isCreative()) {
-                        player.giveExperiencePoints(-150);
+                        PlayerExperienceHelper.addExperience(player, -150);
                     }
 
                     this.inventory.setChanged();
@@ -295,14 +296,14 @@ public class ModEnchantmentScreenHandler extends AbstractContainerMenu {
                 return false;
             } else if (this.enchantmentPower[id] <= 0
                     || itemStack.isEmpty()
-                    || player.totalExperience < this.enchantmentPower[id] && !player.getAbilities().instabuild) {
+                    || PlayerExperienceHelper.getTotalExperience(player) < this.enchantmentPower[id] && !player.getAbilities().instabuild) {
                 return false;
             } else {
                 this.context.execute((world, pos) -> {
                     ItemStack itemStack3 = itemStack;
                     if(itemStack.is(Items.GOLDEN_APPLE)){
                         //扣除金苹果附魔所需的500经验值
-                        player.giveExperiencePoints(-this.enchantmentPower[id]);
+                        PlayerExperienceHelper.addExperience(player, -this.enchantmentPower[id]);
                         player.enchantmentSeed = this.random.nextInt();
                         appleEnchantment(player, itemStack2, i, world, pos, itemStack3);
                         this.inventory.setItem(0, Items.ENCHANTED_GOLDEN_APPLE.getDefaultInstance());
@@ -311,7 +312,7 @@ public class ModEnchantmentScreenHandler extends AbstractContainerMenu {
                     List<EnchantmentInstance> list = this.generateEnchantments(world.registryAccess(), itemStack, id, actualLevel );
                     if (!list.isEmpty()) {
 
-                        player.giveExperiencePoints(-this.enchantmentPower[id]);
+                        PlayerExperienceHelper.addExperience(player, -this.enchantmentPower[id]);
                         player.enchantmentSeed = this.random.nextInt();
 
                         if (itemStack.is(Items.BOOK)) {

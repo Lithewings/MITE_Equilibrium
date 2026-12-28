@@ -4,7 +4,7 @@ import java.util.*;
 
 import com.equilibrium.block.anvil.AnvilBlocks;
 import com.equilibrium.block.enchanting_table.EnchantingTableBlocks;
-import com.equilibrium.item.coin.CoinItems;
+import com.equilibrium.item.coin.BaseCoinItem;
 import com.equilibrium.item.material.MaterialItems;
 import com.equilibrium.item.miscellaneous.MiscellaneousItems;
 import com.equilibrium.item.tool.ToolItems;
@@ -194,15 +194,9 @@ public class ModCraftingScreenHandler extends RecipeBookMenu<CraftingInput, Craf
 //				itemStack = ItemStack.EMPTY;
 
 
-            //铜硬币至少需要足额经验才能合成
-            if(itemStack.is(CoinItems.COPPER_COIN) && player.totalExperience<CoinItems.COPPER_COIN_EXPERIENCE_COST && !player.isCreative())
+            if (!BaseCoinItem.canCraft(player, itemStack)) {
                 itemStack = ItemStack.EMPTY;
-
-            //铁硬币至少需要足额经验才能合成
-            if(itemStack.is(CoinItems.IRON_COIN) && player.totalExperience<CoinItems.IRON_COIN_EXPERIENCE_COST && !player.isCreative())
-                itemStack = ItemStack.EMPTY;
-
-
+            }
 
             if(itemStack.is(Items.ANVIL) && getGameBooleanRuleFromServer(ENABLE_ANVIL_LEVEL,world.getServer())){
                 itemStack = AnvilBlocks.IRON_ANVIL.asItem().getDefaultInstance();
@@ -441,7 +435,8 @@ public class ModCraftingScreenHandler extends RecipeBookMenu<CraftingInput, Craf
             ItemStack itemStack2 = slot2.getItem();
             itemStack = itemStack2.copy();
             if (slot == 0) {
-                this.context.execute((world, pos) -> itemStack2.getItem().onCraftedBy(itemStack2, world, player));
+                // 先处理地图缩放等物品逻辑，玩家扣费由成功转移后的 onQuickCraft 触发。
+                this.context.execute((world, pos) -> itemStack2.getItem().onCraftedPostProcess(itemStack2, world));
                 if (!this.moveItemStackTo(itemStack2, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
