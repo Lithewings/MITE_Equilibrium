@@ -130,6 +130,7 @@ public class OnClientInitialize {
             EntityRendererRegistry.register(LONG_DEAD, LongDeadEntityRenderer::new);
             EntityRendererRegistry.register(PUDDING, PuddingSlimeEntityRenderer::new);
             EntityRendererRegistry.register(BONE_LORD, BoneLordEntityRenderer::new);
+            EntityRendererRegistry.register(THROWN_WEB, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             EntityRendererRegistry.register(WOODEN_SPIDER, WoodenSpiderRenderer::new);
             EntityRendererRegistry.register(FIRE_ELEMENTAL, FireElementalEntityRendererTransparent::new);
 

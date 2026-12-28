@@ -21,8 +21,6 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -55,17 +53,8 @@ public class LongDeadEntity extends ModAbstractSkeletonEntity {
 
 
     @Override
-    public void performRangedAttack(LivingEntity target, float pullProgress) {
-        ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
-        ItemStack itemStack2 = this.getProjectile(itemStack);
-        AbstractArrow persistentProjectileEntity = this.createArrowProjectile(itemStack2, pullProgress, itemStack);
-        double d = target.getX() - this.getX();
-        double e = target.getY(0.3333333333333333) - persistentProjectileEntity.getY();
-        double f = target.getZ() - this.getZ();
-        double g = Math.sqrt(d * d + f * f);
-        persistentProjectileEntity.shoot(d, e + g * 0.2F, f, 1.6F, 0f);
-        this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level().addFreshEntity(persistentProjectileEntity);
+    protected float getArrowSpread() {
+        return 0.0F;
     }
 
     @Override

@@ -47,6 +47,8 @@
     "vanilla_blocksmixin.tables.SpawnerLogicMixin",
     "vanilla_entitymixin.AnimalEntityMixin",
     "vanilla_entitymixin.BlazeEntityMixin",
+    "vanilla_entitymixin.goal_mixin.BlazeFireballGoalMixin",
+    "vanilla_entitymixin.goal_mixin.GhastFireballGoalMixin",
     "vanilla_entitymixin.CatEntityMixin",
     "vanilla_entitymixin.ChickenEntityMixin",
     "vanilla_entitymixin.CowEntityMixin",

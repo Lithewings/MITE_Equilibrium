@@ -1,5 +1,7 @@
 package com.equilibrium.entity;
 
+import com.equilibrium.entity.goal.SkeletonBowAttackGoal;
+import com.equilibrium.entity.projectile.WebProjectileEntity;
 import com.equilibrium.entity.mob.*;
 import com.equilibrium.entity.mob.earth_elemental.*;
 import net.minecraft.core.Registry;
@@ -35,6 +37,7 @@ public class ModEntities {
     public static EntityType<BoneLordEntity> BONE_LORD;
     public static EntityType<RevenantEntity> REVENANT;
     public static EntityType<PuddingSlimeEntity> PUDDING;
+    public static EntityType<WebProjectileEntity> THROWN_WEB;
     public static EntityType<WoodenSpiderEntity> WOODEN_SPIDER;
     public static EntityType<StoneElementalEntity> STONE_ELEMENTAL;
     public static EntityType<ObsidianElementalEntity> OBSIDIAN_ELEMENTAL;
@@ -106,6 +109,11 @@ public class ModEntities {
                         .sized(0.75f, 1.95f)
                         .build("pudding")
         );
+
+        THROWN_WEB = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(MOD_ID, "thrown_web"),
+                EntityType.Builder.<WebProjectileEntity>of(WebProjectileEntity::new, MobCategory.MISC)
+                        .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("thrown_web"));
 
         WOODEN_SPIDER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "wooden_spider"),
@@ -214,6 +222,7 @@ public class ModEntities {
 
         event.put(LONG_DEAD,
                 Monster.createMonsterAttributes()
+                        .add(Attributes.FOLLOW_RANGE, SkeletonBowAttackGoal.RANGE)
                         .add(Attributes.MOVEMENT_SPEED, 0.25F)
                         .add(Attributes.ARMOR, 2.0)
                         .add(Attributes.ATTACK_DAMAGE, 0.5).build()
