@@ -3,11 +3,11 @@ plugins {
 	id 'maven-publish'
 }
 
-version = "Fabric-1.2.0.120261201_Beta"
+version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = "MITE-Equilibrium"
+	archivesName = "MITE-Equilibrium-Fabric"
 }
 
 repositories {

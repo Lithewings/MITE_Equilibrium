@@ -155,7 +155,7 @@ public class OnServerInitialize implements ModInitializer {
 
             @Override
             public String getName() {
-                return "MITE:Equilibrium Beta v1.2.0_1";
+                return "MITE:Equilibrium v1.2.1_Beta";
             }
 
             @Override
