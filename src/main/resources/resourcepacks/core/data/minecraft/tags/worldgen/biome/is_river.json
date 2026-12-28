@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/river",
+    "miteequilibrium:classic/desert_river",
+    "miteequilibrium:classic/swamp_river",
+    "miteequilibrium:classic/jungle_river",
+    "miteequilibrium:classic/frozen_river"
+  ]
+}

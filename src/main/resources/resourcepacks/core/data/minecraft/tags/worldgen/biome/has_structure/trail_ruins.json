@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/taiga",
+    "miteequilibrium:classic/taiga_hills",
+    "miteequilibrium:classic/jungle",
+    "miteequilibrium:classic/jungle_hills"
+  ]
+}

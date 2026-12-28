@@ -1,0 +1,22 @@
+{
+  "type": "miteequilibrium:classic_ores",
+  "config": {
+    "one_in": 10,
+    "extra_infested": true,
+    "layers": [
+      {"block": "minecraft:dirt", "min_y": 32, "max_y": 128, "rolls": 200, "size": 32, "distribution": "high"},
+      {"block": "minecraft:gravel", "min_y": 24, "max_y": 128, "rolls": 200, "size": 32, "distribution": "high"},
+      {"block": "minecraft:coal_ore", "min_y": 16, "max_y": 96, "rolls": 50, "size": 16, "distribution": "high"},
+      {"block": "minecraft:copper_ore", "min_y": 0, "max_y": 128, "rolls": 40, "size": 6, "distribution": "copper", "depth_bonus": true},
+      {"block": "miteequilibrium:silver_ore", "min_y": 0, "max_y": 96, "rolls": 10, "size": 6, "distribution": "low", "depth_bonus": true},
+      {"block": "minecraft:gold_ore", "min_y": 0, "max_y": 48, "rolls": 20, "size": 4, "distribution": "low", "depth_bonus": true},
+      {"block": "minecraft:iron_ore", "min_y": 0, "max_y": 64, "rolls": 60, "size": 6, "distribution": "low", "depth_bonus": true},
+      {"block": "miteequilibrium:mithril_ore", "min_y": 0, "max_y": 32, "rolls": 0, "size": 3, "distribution": "low", "depth_bonus": true},
+      {"block": "minecraft:infested_stone", "min_y": 0, "max_y": 24, "rolls": 5, "size": 3, "distribution": "low", "depth_bonus": true},
+      {"block": "minecraft:redstone_ore", "min_y": 0, "max_y": 24, "rolls": 10, "size": 5, "distribution": "low"},
+      {"block": "minecraft:diamond_ore", "min_y": 0, "max_y": 32, "rolls": 0, "size": 3, "distribution": "low"},
+      {"block": "minecraft:lapis_ore", "min_y": 8, "max_y": 40, "rolls": 5, "size": 3, "distribution": "center"},
+      {"block": "minecraft:emerald_ore", "min_y": 4, "max_y": 31, "rolls": 6, "size": 1, "distribution": "hills"}
+    ]
+  }
+}

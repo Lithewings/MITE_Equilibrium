@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/plains",
+    "miteequilibrium:classic/desert",
+    "miteequilibrium:classic/extreme_hills",
+    "miteequilibrium:classic/forest",
+    "miteequilibrium:classic/taiga",
+    "miteequilibrium:classic/ice_plains",
+    "miteequilibrium:classic/ice_mountains",
+    "miteequilibrium:classic/desert_hills",
+    "miteequilibrium:classic/forest_hills",
+    "miteequilibrium:classic/taiga_hills",
+    "miteequilibrium:classic/extreme_hills_edge",
+    "miteequilibrium:classic/jungle",
+    "miteequilibrium:classic/jungle_hills"
+  ]
+}

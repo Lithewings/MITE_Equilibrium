@@ -1,6 +1,7 @@
 package com.equilibrium.structure;
 
 import com.equilibrium.OnServerInitialize;
+import com.equilibrium.worldgen.classic.ClassicOreFeature;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,9 @@ public class StructureRegister {
     // === Feature 注册（DeferredRegister） ===
     public static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, OnServerInitialize.MOD_ID);
+
+    public static final Supplier<ClassicOreFeature> CLASSIC_ORES =
+            FEATURES.register("classic_ores", ClassicOreFeature::new);
 
     public static final ResourceLocation MOD_MONSTER_ROOM_ID =
             ResourceLocation.fromNamespaceAndPath(OnServerInitialize.MOD_ID, "monster_room");

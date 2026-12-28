@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "miteequilibrium:classic/ocean",
+    "miteequilibrium:classic/plains",
+    "miteequilibrium:classic/desert",
+    "miteequilibrium:classic/extreme_hills",
+    "miteequilibrium:classic/forest",
+    "miteequilibrium:classic/taiga",
+    "miteequilibrium:classic/swamp",
+    "miteequilibrium:classic/river",
+    "miteequilibrium:classic/frozen_ocean",
+    "miteequilibrium:classic/desert_river",
+    "miteequilibrium:classic/swamp_river",
+    "miteequilibrium:classic/jungle_river",
+    "miteequilibrium:classic/frozen_river",
+    "miteequilibrium:classic/ice_plains",
+    "miteequilibrium:classic/ice_mountains",
+    "miteequilibrium:classic/beach",
+    "miteequilibrium:classic/desert_hills",
+    "miteequilibrium:classic/forest_hills",
+    "miteequilibrium:classic/taiga_hills",
+    "miteequilibrium:classic/extreme_hills_edge",
+    "miteequilibrium:classic/jungle",
+    "miteequilibrium:classic/jungle_hills"
+  ]
+}

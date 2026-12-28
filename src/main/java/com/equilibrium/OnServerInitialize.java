@@ -1,5 +1,18 @@
 package com.equilibrium;
 
+import com.equilibrium.worldgen.classic.ClassicBiomeSource;
+import com.equilibrium.worldgen.classic.ClassicChunkGenerator;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.BuiltInPackSource;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import java.util.Optional;
+
 import com.equilibrium.block.CraftingDifficultyHelper;
 import com.equilibrium.block.UseBlockActionUtil;
 import com.equilibrium.block.anvil.AnvilBlocks;
@@ -126,6 +139,9 @@ public class OnServerInitialize {
     //服务器状态
     public StateSaverAndLoader serverState;
     public OnServerInitialize(IEventBus modEventBus,ModContainer modContainer){
+        modEventBus.addListener(this::registerClassicWorldgen);
+        modEventBus.addListener((AddPackFindersEvent event) -> this.registerCorePack(event, modContainer));
+
         //初始化游戏规则
         DifficultyEntryRegister.initGameRules();
         GameRuleRegister.initGameRules();
@@ -217,7 +233,7 @@ public class OnServerInitialize {
 
             @Override
             public int getPackVersion(@NotNull PackType packType) {
-                return 34;
+                return packType == PackType.SERVER_DATA ? SharedConstants.DATA_PACK_FORMAT : SharedConstants.RESOURCE_PACK_FORMAT;
             }
 
             @Override
@@ -231,6 +247,30 @@ public class OnServerInitialize {
             }
         };
     }
+
+    private void registerClassicWorldgen(RegisterEvent event) {
+        event.register(Registries.BIOME_SOURCE, ClassicBiomeSource.ID, () -> ClassicBiomeSource.CODEC);
+        event.register(Registries.CHUNK_GENERATOR, ClassicBiomeSource.ID, () -> ClassicChunkGenerator.CODEC);
+    }
+
+    private void registerCorePack(AddPackFindersEvent event, ModContainer container) {
+        if (event.getPackType() != PackType.SERVER_DATA) {
+            return;
+        }
+        // 直接指定包 ID，避免 addPackFinders 自动添加 mod/ 前缀，保留两端存档的排序。
+        Path root = container.getModInfo().getOwningFile().getFile().findResource("resourcepacks/core");
+        Component name = Component.translatableWithFallback("pack.miteequilibrium.core.name", "MITE:Equilibrium | Core");
+        Pack pack = Pack.readMetaAndCreate(
+                new PackLocationInfo(MOD_ID + ":core", name, PackSource.BUILT_IN, Optional.empty()),
+                BuiltInPackSource.fromName(info -> new PathPackResources(info, root)),
+                PackType.SERVER_DATA,
+                new PackSelectionConfig(true, Pack.Position.TOP, false));
+        if (pack == null) {
+            throw new IllegalStateException("Missing built-in data pack: miteequilibrium:core");
+        }
+        event.addRepositorySource(consumer -> consumer.accept(pack));
+    }
+
     private static final int TICK_INTERVAL = 500; // 每隔500 tick检查一次
     private int tickCount = 0; // 记录当前 tick
 

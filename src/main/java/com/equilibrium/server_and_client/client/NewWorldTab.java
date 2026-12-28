@@ -1,5 +1,10 @@
 package com.equilibrium.server_and_client.client;
 
+import com.equilibrium.worldgen.classic.ClassicBiomeSource;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.ChatFormatting;
@@ -19,7 +24,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BooleanSupplier;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class NewWorldTab extends GridLayoutTab {
@@ -48,13 +55,38 @@ public class NewWorldTab extends GridLayoutTab {
         super(WORLD_TAB_TITLE_TEXT);
         GridLayout.RowHelper adder = this.layout.columnSpacing(10).rowSpacing(8).createRowHelper(2);
 
+        // 通关前只开放默认和复古。数据包重载后从新注册表获取预设，避免沿用过期的群系引用。
+        CycleButton.ValueListSupplier<WorldCreationUiState.WorldTypeEntry> choices = new CycleButton.ValueListSupplier<>() {
+            @Override
+            public List<WorldCreationUiState.WorldTypeEntry> getSelectedList() {
+                Registry<WorldPreset> presets = createWorldScreen.getUiState().getSettings()
+                        .worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET);
+                List<WorldCreationUiState.WorldTypeEntry> types = new ArrayList<>(2);
+                types.add(new WorldCreationUiState.WorldTypeEntry(presets.getHolderOrThrow(WorldPresets.NORMAL)));
+                presets.getHolder(ClassicBiomeSource.ID).ifPresent(entry -> types.add(new WorldCreationUiState.WorldTypeEntry(entry)));
+                return types;
+            }
+
+            @Override
+            public List<WorldCreationUiState.WorldTypeEntry> getDefaultList() {
+                return this.getSelectedList();
+            }
+        };
         CycleButton<WorldCreationUiState.WorldTypeEntry> cyclingButtonWidget = adder.addChild(
                 CycleButton.<WorldCreationUiState.WorldTypeEntry>builder(WorldCreationUiState.WorldTypeEntry::describePreset)
-                        .withValues(createWorldScreen.getUiState().getNormalPresetList().getFirst())
+                        .withValues(choices)
                         .create(0, 0, 150, 20, Component.translatable("selectWorld.mapType"), (button, worldType) -> createWorldScreen.getUiState().setWorldType(worldType))
         );
-        cyclingButtonWidget.setValue(createWorldScreen.getUiState().getWorldType());
-        cyclingButtonWidget.active = false;
+        Consumer<WorldCreationUiState> refreshTypes = creator -> {
+            List<WorldCreationUiState.WorldTypeEntry> types = choices.getSelectedList();
+            if (!types.contains(creator.getWorldType())) {
+                creator.setWorldType(types.getFirst());
+            }
+            cyclingButtonWidget.setValue(creator.getWorldType());
+            cyclingButtonWidget.active = types.size() > 1;
+        };
+        refreshTypes.accept(createWorldScreen.getUiState());
+        createWorldScreen.getUiState().addListener(refreshTypes);
 
         this.customizeButton = adder.addChild(Button.builder(Component.translatable("selectWorld.customizeType"), button -> this.openCustomizeScreen(createWorldScreen)).build());
         createWorldScreen.getUiState().addListener(creator -> this.customizeButton.active = !creator.isDebug() && creator.getPresetEditor() != null);
