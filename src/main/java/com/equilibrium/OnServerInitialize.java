@@ -223,7 +223,7 @@ public class OnServerInitialize {
 
             @Override
             public @NotNull String getName() {
-                return "MITE:Equilibrium Beta v1.2.0_1";
+                return "MITE:Equilibrium Beta v1.2.1 ";
             }
 
             @Override
