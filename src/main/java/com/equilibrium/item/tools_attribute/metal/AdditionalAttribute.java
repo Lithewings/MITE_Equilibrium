@@ -1,5 +1,6 @@
 package com.equilibrium.item.tools_attribute.metal;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
@@ -57,17 +58,7 @@ public interface AdditionalAttribute {
 
 
     static double getTotalExperience(PlayerEntity player) {
-        double level = player.experienceLevel;
-        double progress = player.experienceProgress;
-
-        // 从0级到当前等级所需的累计经验: 5 × level × (level + 1)
-        double cumulativeExperience = 5 * level * (level + 1);
-
-        // 当前等级内已获得的经验: progress × 10 × (level + 1)
-        double currentLevelExperience = (int)(progress * 10 * (level + 1));
-
-        // 总经验 = 累计等级经验 + 当前等级内经验
-        return cumulativeExperience + currentLevelExperience;
+        return PlayerExperienceHelper.getTotalExperience(player);
     }
 
 
@@ -84,7 +75,7 @@ public interface AdditionalAttribute {
 
 
     default double maxPlayerDurabilityBoost(ToolMaterial toolMaterial, PlayerEntity player){
-        double i = getTotalExperience(player);
+        double i = Math.max(0, getTotalExperience(player));
         double j=  xpCost(toolMaterial,1);
         return i/j;
     }

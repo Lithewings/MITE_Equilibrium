@@ -1,6 +1,5 @@
 package com.equilibrium.mixin.player;
 
-import com.equilibrium.util.PlayerMaxHealthOrFoodLevelHelper;
 import net.minecraft.entity.player.HungerManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
@@ -28,15 +27,6 @@ public abstract class HungerManagerMixin {
         // 强制返回一个大于 10 的值，使得 `player.getHealth() > 10.0F` 永远为 true,所以玩家一定会饿死
         return 20.0F; // 玩家满血时返回 20.0F，但任意大于 10 的值均可
     }
-
-    @Inject(method = "update", at = @At("HEAD"))
-    public void update(PlayerEntity player, CallbackInfo ci) {
-        int maxFoodLevel = PlayerMaxHealthOrFoodLevelHelper.getMaxHealthOrFoodLevel(player);
-        this.foodLevel = MathHelper.clamp(this.foodLevel, 0, maxFoodLevel);
-        this.saturationLevel = MathHelper.clamp(this.saturationLevel, 0.0F, maxFoodLevel);
-    }
-
-
 
     @Inject(method = "addInternal", at = @At("HEAD"), cancellable = true)
     private void addInternal(int nutrition, float saturation, CallbackInfo ci) {

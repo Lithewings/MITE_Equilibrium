@@ -4,6 +4,7 @@ import com.equilibrium.OnServerInitialize;
 import com.equilibrium.block.ModBlockScreenTypesRegister;
 import com.equilibrium.tags.ModItemTags;
 import com.equilibrium.block.anvil_block.AnvilRepairUtil;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import net.minecraft.block.BlockState;
@@ -65,7 +66,7 @@ public class IronAnvilScreenHandler extends ForgingScreenHandler {
     @Override
     protected boolean canTakeOutput(PlayerEntity player, boolean present) {
 
-        boolean preCondition =  (player.isInCreativeMode() || player.experienceLevel >= this.levelCost.get()) && this.levelCost.get() > 0;
+        boolean preCondition =  (player.isInCreativeMode() || PlayerExperienceHelper.getLevel(player) >= this.levelCost.get()) && this.levelCost.get() > 0;
         //以下条件不可以满足,否则不接受本次铁砧操作
         boolean additionalCondition = (this.input.getStack(0).isOf(Items.BUCKET)&&this.input.getStack(0).getCount()>1);
 

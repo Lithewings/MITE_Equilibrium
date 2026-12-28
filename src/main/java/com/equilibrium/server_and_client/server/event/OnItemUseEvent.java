@@ -1,6 +1,7 @@
 package com.equilibrium.server_and_client.server.event;
 
 import com.equilibrium.item.Metal;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,7 +31,7 @@ public class OnItemUseEvent {
         // 返回成功，表示已处理
 
         //增加经验
-        player.addExperience(experience);
+        PlayerExperienceHelper.addExperience(player, experience);
 
         // 获取玩家眼前的方向和位置
         Vec3d eyePos = player.getEyePos();  // 玩家眼睛的位置
@@ -64,16 +65,16 @@ public class OnItemUseEvent {
 
         if (itemStack.isOf(Items.HAY_BLOCK)) {
             // 50级可以完整分解干草块
-            if (player.experienceLevel >= 50) {
+            if (PlayerExperienceHelper.getLevel(player) >= 50) {
                 return onUseHayBlockItem(itemStack, player, world, 0);
             }
         }
 
         // 判断是否为青金石等晶体
-        if (player.experienceLevel <= 50 && CRYSTAL_LIST.contains(itemStack.getItem())) {
+        if (PlayerExperienceHelper.getLevel(player) <= 50 && CRYSTAL_LIST.contains(itemStack.getItem())) {
             return onUseCrystalItem(itemStack, player, world, CRYSTAL_XP_MAP.getOrDefault(itemStack.getItem(), 0));
         }
-        else if(player.experienceLevel > 50 && CRYSTAL_LIST.contains(itemStack.getItem())){
+        else if(PlayerExperienceHelper.getLevel(player) > 50 && CRYSTAL_LIST.contains(itemStack.getItem())){
             player.sendMessage(Text.of("通过打碎晶体获得的经验等级已达到上限(要求:玩家等级<=50级)"), true);
             return TypedActionResult.pass(itemStack);
         }

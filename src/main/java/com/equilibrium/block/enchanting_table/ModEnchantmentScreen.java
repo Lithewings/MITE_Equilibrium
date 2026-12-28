@@ -1,5 +1,6 @@
 package com.equilibrium.block.enchanting_table;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
@@ -127,7 +128,7 @@ public class ModEnchantmentScreen extends HandledScreen<ModEnchantmentScreenHand
                 StringVisitable stringVisitable = EnchantingPhrases.getInstance().generatePhrase(this.textRenderer, p);
                 int q = 6839882;
                 //用总经验来比较,渲染结果
-                if ((k < l + 1 || this.client.player.totalExperience < o) && !this.client.player.getAbilities().creativeMode) {
+                if ((k < l + 1 || PlayerExperienceHelper.getTotalExperience(this.client.player) < o) && !this.client.player.getAbilities().creativeMode) {
                     RenderSystem.enableBlend();
                     context.drawGuiTexture(ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     context.drawGuiTexture(LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
@@ -201,7 +202,7 @@ public class ModEnchantmentScreen extends HandledScreen<ModEnchantmentScreenHand
                     list.add(Text.translatable("container.enchant.clue", Enchantment.getName((RegistryEntry<Enchantment>)optional.get(), l)).formatted(Formatting.WHITE));
                     if (!bl) {
                         list.add(ScreenTexts.EMPTY);
-                        if (this.client.player.totalExperience< k) {
+                        if (PlayerExperienceHelper.getTotalExperience(this.client.player)< k) {
                             list.add(Text.translatable("container.xp.requirement", this.handler.enchantmentPower[j]).formatted(Formatting.RED));
                         } else {
                             MutableText mutableText;

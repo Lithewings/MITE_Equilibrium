@@ -6,7 +6,6 @@ import com.equilibrium.difficulty_entry.DifficultyEntryUtil;
 import com.equilibrium.difficulty_entry_screen.DifficultyEntryScreen;
 import com.equilibrium.difficulty_entry_screen.DifficultyEntryScreenMediator;
 import com.equilibrium.server_and_client.server.persistent_state.StateSaverAndLoader;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.effect.StatusEffects;
@@ -28,7 +27,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -80,18 +78,5 @@ public abstract class PlayerManagerMixin {
             }
         }
 
-    }
-
-
-    @Inject(method = "respawnPlayer", at = @At("TAIL"), cancellable = true)
-    public void respawnPlayer(ServerPlayerEntity player, boolean alive, Entity.RemovalReason removalReason, CallbackInfoReturnable<ServerPlayerEntity> cir) {
-        ServerPlayerEntity serverPlayerEntity = cir.getReturnValue();
-        if(serverPlayerEntity.totalExperience==0) {
-            serverPlayerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1200, 2), null);
-            serverPlayerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.SATURATION, 1200, 2), null);
-            serverPlayerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 1200), null);
-            serverPlayerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 1200, 2), null);
-            cir.setReturnValue(serverPlayerEntity);
-        }
     }
 }

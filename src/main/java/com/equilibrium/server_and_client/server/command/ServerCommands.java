@@ -4,6 +4,7 @@ import com.equilibrium.OnServerInitialize;
 import com.equilibrium.server_and_client.server.event.OnCraftingMetalPickAxe;
 import com.equilibrium.server_and_client.server.persistent_state.StateSaverAndLoader;
 import com.equilibrium.util.BooleanStorageUtil;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -143,9 +144,9 @@ public class ServerCommands {
                         .executes
                                 ((context -> {
                                             if (context.getSource().getEntity() instanceof ServerPlayerEntity serverPlayerEntity){
-                                                if(serverPlayerEntity.totalExperience>=500) {
+                                                if(PlayerExperienceHelper.getTotalExperience(serverPlayerEntity)>=500) {
                                                     context.getSource().getServer().getOverworld().setWeather(6400, 0, false, false);
-                                                    serverPlayerEntity.addExperience(-500);
+                                                    PlayerExperienceHelper.addExperience(serverPlayerEntity, -500);
                                                 }
                                                 else
                                                     serverPlayerEntity.sendMessage(Text.of("经验不足500xp"));
@@ -235,7 +236,7 @@ public class ServerCommands {
                 CommandManager.literal("showxp")
                         .executes(context -> {
                             PlayerEntity player = context.getSource().getPlayer();
-                            player.sendMessage(Text.of("You have "+player.totalExperience+" xp"));
+                            player.sendMessage(Text.of("You have "+PlayerExperienceHelper.getTotalExperience(player)+" xp"));
                             return 1;
                         })
         );
@@ -293,14 +294,14 @@ public class ServerCommands {
                                                             player.sendMessage(Text.of("玩家间的传送功能已被禁用"));
                                                         return 0;
                                                     }
-                                                    if (entity instanceof PlayerEntity player && player.totalExperience >= 500) {
-                                                        player.addExperience(-500);
+                                                    if (entity instanceof PlayerEntity player && PlayerExperienceHelper.getTotalExperience(player) >= 500) {
+                                                        PlayerExperienceHelper.addExperience(player, -500);
                                                         return execute(
                                                                 context.getSource(),
                                                                 Collections.singleton(context.getSource().getEntityOrThrow()), // 执行者
                                                                 EntityArgumentType.getPlayer(context, "destination") // 目标为玩家
                                                         );
-                                                    } else if (entity instanceof PlayerEntity player && player.totalExperience < 500) {
+                                                    } else if (entity instanceof PlayerEntity player && PlayerExperienceHelper.getTotalExperience(player) < 500) {
                                                         player.sendMessage(Text.of("至少需要500经验值进行玩家传送"));
                                                     }
                                                     return 0;

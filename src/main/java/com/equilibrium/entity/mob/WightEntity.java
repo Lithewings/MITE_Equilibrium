@@ -1,5 +1,6 @@
 package com.equilibrium.entity.mob;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -81,7 +82,7 @@ public class WightEntity extends ZombieEntity{
     public void onAttacking(Entity target) {
         super.onAttacking(target);
         if (target instanceof PlayerEntity player) {
-            player.addExperience(-50);
+            PlayerExperienceHelper.addExperience(player, -50);
             //随机音调
             player.getWorld().playSound(this, BlockPos.ofFloored(this.getPos()), SoundEvents.ENTITY_PLAYER_BREATH,HOSTILE, 1F, (float) Math.clamp((1 + this.getRandom().nextDouble()), 1, 1.3));
         }

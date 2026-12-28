@@ -3,17 +3,15 @@ package com.equilibrium.mixin.player;
 
 import com.equilibrium.item.Armors;
 import com.equilibrium.item.Tools;
-import com.equilibrium.server_and_client.server.persistent_state.StateSaverAndLoader;
 import com.equilibrium.status.RegisterStatusEffect;
 import com.equilibrium.status.disease_IR.DiabetesEffect;
 import com.equilibrium.status.disease_IR.SugarMap;
 import com.equilibrium.tags.ModItemTags;
-import com.equilibrium.util.*;
+import com.equilibrium.player_level.PlayerExperienceHelper;
+import com.equilibrium.player_level.PlayerLevelBonus;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -37,7 +35,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -58,7 +55,6 @@ import static com.equilibrium.difficulty_entry.DifficultyEntryGetter.*;
 import static com.equilibrium.difficulty_entry.DifficultyEntryRegister.ENABLE_PHYTONUTRIENT;
 import static com.equilibrium.difficulty_entry.DifficultyEntryRegister.ENABLE_SLOW_BREAKING_SPEED;
 import static com.equilibrium.difficulty_entry_screen.DifficultyEntryScreenMediator.openFor;
-import static com.equilibrium.item.tools_attribute.ExtraDamageFromExperienceLevel.getDamageLevel;
 import static com.equilibrium.status.disease_IR.DiabetesEffect.tryApplyDiabetesEffect;
 import static com.equilibrium.util.ableToMine.getBlockHarvestLevel;
 import static com.equilibrium.util.ableToMine.getItemHarvestLevel;
@@ -82,36 +78,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         Objects.requireNonNull(this.getAttributeInstance(PLAYER_ENTITY_INTERACTION_RANGE),"error:com.equilibrium.mixin.player.PlayerEntityMixin").setBaseValue(1.5F);
     }
 
-
-    @Shadow
-    protected void vanishCursedItems() {
-        for (int i = 0; i < this.inventory.size(); i++) {
-            ItemStack itemStack = this.inventory.getStack(i);
-            if (!itemStack.isEmpty() && EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_EQUIPMENT_DROP)) {
-                this.inventory.removeStack(i);
-            }
-        }
-    }
-
-
-    @Override
-    public void dropInventory() {
-        super.dropInventory();
-        serverState = StateSaverAndLoader.getServerState(this.getServer());
-        //首次死亡的掉落保护
-        if (serverState.playerDeathTimes == 1)
-            this.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY).set(true, this.getServer());
-        else if ((this.experienceLevel < 5)) {
-            this.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY).set(false, this.getServer());
-            this.vanishCursedItems();
-            //掉落所有物品
-            this.inventory.dropAll();
-
-        } else {
-            this.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY).set(true, this.getServer());
-            this.experienceLevel = this.experienceLevel > 35 ? this.experienceLevel - 5 : 0;
-        }
-    }
 
     @Redirect(
             method = "attack",
@@ -146,46 +112,11 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         return target.damage(source, amount*otherBonus);
     }
 
-
-
-
-
-
-
-    @Inject(method = "attack", at = @At("HEAD"))
-    public void attackStart(Entity target, CallbackInfo ci) {
-        //经验攻击特效
-        float experienceBonus = getDamageLevel(this.experienceLevel);
-        //工具攻击特效
-        float otherBonus = 1.0F;
-
-        //非独立乘区
-        this.getAttributeInstance(GENERIC_ATTACK_DAMAGE).setBaseValue(experienceBonus * otherBonus);
-
-        //其他逻辑
-
-//            StateSaverAndLoader serverState = StateSaverAndLoader.getServerState(ServerInfoRecorder.getServerInstance());
-//            int accuracy = 100 - serverState.playerDeathTimes - 40;
-//            boolean shouldInvulnerable = this.getRandom().nextInt(100) >= accuracy;
-
-
+    @Unique
+    private int miteequilibrium$getLevel() {
+        return PlayerExperienceHelper.getLevel((PlayerEntity) (Object) this);
     }
 
-    @Inject(method = "attack", at = @At("TAIL"))
-    public void attackEnd(Entity target, CallbackInfo ci) {
-        this.getAttributeInstance(GENERIC_ATTACK_DAMAGE).setBaseValue(1.0);
-    }
-
-
-
-    @Shadow
-    public int totalExperience;
-    @Shadow
-    private int lastPlayedLevelUpSoundTime;
-    @Shadow
-    public float experienceProgress;
-    @Shadow
-    public int experienceLevel;
     @Shadow
     protected HungerManager hungerManager;
 
@@ -268,8 +199,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         }
     }
 
-    @Unique
-    public StateSaverAndLoader serverState;
 
 
 //    StatusEffectInstance NIGHT_VISION = new StatusEffectInstance(StatusEffects.NIGHT_VISION,2000);
@@ -426,23 +355,13 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         this.blockHarvest = getBlockHarvestLevel(block);
         if (this.itemHarvest >= this.blockHarvest) {
 
-            cir.setReturnValue(f * (0.040F) * (this.experienceLevel < 35 ? 1 + this.experienceLevel * 0.1F : 1.35F + this.experienceLevel * 0.1F));
+            cir.setReturnValue(f * 0.040F * PlayerLevelBonus.getMiningSpeedMultiplier(miteequilibrium$getLevel()));
         } else {
             cir.setReturnValue(0f);
         }
 
 
     }
-
-    @Inject(method = "getNextLevelExperience", at = @At("HEAD"), cancellable = true)
-    //经验曲线
-    public void getNextLevelExperience(CallbackInfoReturnable<Integer> cir) {
-        int level = this.experienceLevel;
-        int nextLevel = 10 * (level + 1);
-        cir.setReturnValue(nextLevel);
-
-    }
-
 
     @Inject(method = "canFoodHeal", at = @At("HEAD"), cancellable = true)
     public void canFoodHeal(CallbackInfoReturnable<Boolean> cir) {
@@ -550,22 +469,13 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         if (this.isSleeping() && !this.getWorld().isClient())
             this.lastSleepTime = this.getWorld().getTimeOfDay();
 
-
-        //你也许可以用这个方法来改进生命值上限/饱食度上限
-        //不要在这里使用这个代码,这会使得无时无刻玩家基础伤害固定为这个值从而打不出跳劈伤害,请到武器栏使用这个
-//        this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(Math.min(1.0 + (this.experienceLevel * 0.01), 1.5));
-
-        //更新生命值上限,最大生命值
-        this.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(PlayerMaxHealthOrFoodLevelHelper.getMaxHealthOrFoodLevel((PlayerEntity) (Object) this));
-
-
         //更新回血速率
         this.regerationFactor = this.regerationFactor * this.phytonutrient < 100 ? 4 : 1;
         //秘银胸甲提供两倍回血速率
         if (this.getEquippedStack(EquipmentSlot.CHEST).isOf(Armors.MITHRIL_CHEST_PLATE))
             this.regerationFactor = this.regerationFactor * 0.5f;
 
-        int maxHealth = PlayerMaxHealthOrFoodLevelHelper.getMaxHealthOrFoodLevel((PlayerEntity) (Object) this);
+        int maxHealth = PlayerLevelBonus.getMaxHealth(miteequilibrium$getLevel());
         if (this.age % (960 * regerationFactor) == 0) {
             //在tick中加入生命回复任务
             if (this.getHealth() < maxHealth) {

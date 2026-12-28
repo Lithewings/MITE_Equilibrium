@@ -1,6 +1,7 @@
 package com.equilibrium.item.tools_attribute.metal;
 
 import com.equilibrium.server_and_client.server.event.CraftingMetalPickAxeCallback;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import net.minecraft.block.Block;
@@ -144,7 +145,7 @@ public class MetalShovel extends ToolItem implements AdditionalAttribute{
     public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
         ActionResult result = CraftingMetalPickAxeCallback.EVENT.invoker().interact(world,player);
         if(!player.getWorld().isClient())
-            player.addExperience(-xpCost(this.material,getDurabilityLevel(stack)));
+            PlayerExperienceHelper.addExperience(player, -xpCost(this.material,getDurabilityLevel(stack)));
 //        if(getDurabilityLevel()==1)
 //        player.sendMessage(Text.of("This DurabilityLevel is :"+getDurabilityLevel(stack)));
 

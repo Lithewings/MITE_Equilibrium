@@ -26,7 +26,8 @@
 		]
 	},
 	"mixins": [
-		"miteequilibrium.mixins.json"
+		"miteequilibrium.mixins.json",
+		"miteequilibrium.player_level.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.18.5",

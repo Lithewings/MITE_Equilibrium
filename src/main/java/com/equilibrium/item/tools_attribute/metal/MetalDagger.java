@@ -1,6 +1,7 @@
 package com.equilibrium.item.tools_attribute.metal;
 
 import com.equilibrium.server_and_client.server.event.CraftingMetalPickAxeCallback;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
@@ -19,8 +20,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import java.util.List;
-
-import static com.equilibrium.item.tools_attribute.ExtraDamageFromExperienceLevel.getDamageLevel;
 
 public class MetalDagger extends ToolItem implements AdditionalAttribute{
     public MetalDagger(ToolMaterial toolMaterial, Item.Settings settings) {
@@ -100,7 +99,7 @@ public class MetalDagger extends ToolItem implements AdditionalAttribute{
     public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
         ActionResult result = CraftingMetalPickAxeCallback.EVENT.invoker().interact(world,player);
         if(!player.getWorld().isClient())
-            player.addExperience(-xpCost(this.material,getDurabilityLevel(stack)));
+            PlayerExperienceHelper.addExperience(player, -xpCost(this.material,getDurabilityLevel(stack)));
 //        if(getDurabilityLevel()==1)
 //        player.sendMessage(Text.of("This DurabilityLevel is :"+getDurabilityLevel(stack)));
 

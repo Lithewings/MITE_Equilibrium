@@ -1,5 +1,6 @@
 package com.equilibrium.item.extend_item;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -21,6 +22,13 @@ public class BaseCoinItem extends Item {
 
     private final Item convertItem;
 
+    /** 仅限制硬币配方，实际扣费仍由 onCraftByPlayer 负责。 */
+    public static boolean canCraft(PlayerEntity player, ItemStack result) {
+        return !(result.getItem() instanceof BaseCoinItem coin)
+                || player.isCreative()
+                || PlayerExperienceHelper.getAvailableExperience(player) >= coin.getExperienceCost();
+    }
+
     public int getExperienceCost() {
         return experienceCost;
     }
@@ -35,7 +43,7 @@ public class BaseCoinItem extends Item {
         // 返回成功，表示已处理
 
         //增加经验
-        player.addExperience(experience);
+        PlayerExperienceHelper.addExperience(player, experience);
 
         // 获取玩家眼前的方向和位置
         Vec3d eyePos = player.getEyePos();  // 玩家眼睛的位置
@@ -59,9 +67,12 @@ public class BaseCoinItem extends Item {
                     particlePos.x + xOffset, particlePos.y + yOffset, particlePos.z + zOffset,
                     0, 0, 0);  // 可根据需要调整粒子速度
         }
-        //消耗一个晶体
-        itemStack.setCount(itemStack.getCount()-1);
-        //向玩家返还物品
+        itemStack.decrement(1);
+        // 最后一枚直接替换手中物品，避免原版清空手持槽时一并清除返还的金属粒。
+        if (itemStack.isEmpty()) {
+            return TypedActionResult.success(convertItem.getDefaultStack());
+        }
+
         player.getInventory().offerOrDrop(convertItem.getDefaultStack());
         return TypedActionResult.success(itemStack);
     }
@@ -72,7 +83,7 @@ public class BaseCoinItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        if(user.experienceLevel<=50) {
+        if(PlayerExperienceHelper.getLevel(user)<=50) {
             return onUseCrystalItem(itemStack, user, world, this.experienceCost, convertItem);
         }else {
             //大于50级就不可以使用硬币了
@@ -86,7 +97,7 @@ public class BaseCoinItem extends Item {
     //注意:让自动合成器合成该物品是无法扣除玩家的经验值的,需要在合成器那边注入mixin逻辑
     @Override
     public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
-        player.addExperience(-this.experienceCost);
+        PlayerExperienceHelper.addExperience(player, -this.experienceCost);
     }
 
     public BaseCoinItem(Settings settings, int experienceCost, Item convertItem) {

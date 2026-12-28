@@ -1,5 +1,6 @@
 package com.equilibrium.item;
 
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -16,7 +17,7 @@ public class EnchantedAppleItem extends Item {
     @Override
     public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
         super.onCraft(stack, world);
-        player.addExperience(-200);
+        PlayerExperienceHelper.addExperience(player, -200);
 //        player.sendMessage(Text.of("ItemStack is"+stack));
     }
 

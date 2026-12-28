@@ -2,6 +2,7 @@ package com.equilibrium.block.enchanting_table;
 
 import com.equilibrium.block.ModBlockScreenTypesRegister;
 import com.equilibrium.block.ModBlocksRegistry;
+import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.advancement.criterion.Criteria;
 
@@ -207,7 +208,7 @@ public class ModEnchantmentScreenHandler extends ScreenHandler {
             ItemStack lapisStack = this.inventory.getStack(1);
             if (!lapisStack.isEmpty() && lapisStack.isOf(Items.LAPIS_LAZULI)) {
                 // 检查玩家经验是否足够
-                if (player.totalExperience >= 150 || player.isCreative()) {
+                if (PlayerExperienceHelper.getTotalExperience(player) >= 150 || player.isCreative()) {
                     // 消耗一个青金石
                     lapisStack.decrementUnlessCreative(1,player);
                     if (lapisStack.isEmpty()) {
@@ -215,7 +216,7 @@ public class ModEnchantmentScreenHandler extends ScreenHandler {
                     }
                     // 扣除经验（非创造模式）
                     if (!player.isCreative()) {
-                        player.addExperience(-150);
+                        PlayerExperienceHelper.addExperience(player, -150);
                     }
 
                     this.inventory.markDirty();
@@ -302,14 +303,14 @@ public class ModEnchantmentScreenHandler extends ScreenHandler {
                 return false;
             } else if (this.enchantmentPower[id] <= 0
                     || itemStack.isEmpty()
-                    || player.totalExperience < this.enchantmentPower[id] && !player.getAbilities().creativeMode) {
+                    || PlayerExperienceHelper.getTotalExperience(player) < this.enchantmentPower[id] && !player.getAbilities().creativeMode) {
                 return false;
             } else {
                 this.context.run((world, pos) -> {
                     ItemStack itemStack3 = itemStack;
                     if(itemStack.isOf(Items.GOLDEN_APPLE)){
                         //扣除金苹果附魔所需的500经验值
-                        player.addExperience(-this.enchantmentPower[id]);
+                        PlayerExperienceHelper.addExperience(player, -this.enchantmentPower[id]);
                         player.enchantmentTableSeed = this.random.nextInt();
                         appleEnchantment(player, itemStack2, i, world, pos, itemStack3);
                         this.inventory.setStack(0, Items.ENCHANTED_GOLDEN_APPLE.getDefaultStack());
@@ -318,7 +319,7 @@ public class ModEnchantmentScreenHandler extends ScreenHandler {
                     List<EnchantmentLevelEntry> list = this.generateEnchantments(world.getRegistryManager(), itemStack, id, actualLevel );
                     if (!list.isEmpty()) {
 
-                        player.addExperience(-this.enchantmentPower[id]);
+                        PlayerExperienceHelper.addExperience(player, -this.enchantmentPower[id]);
                         player.enchantmentTableSeed = this.random.nextInt();
 
                         if (itemStack.isOf(Items.BOOK)) {

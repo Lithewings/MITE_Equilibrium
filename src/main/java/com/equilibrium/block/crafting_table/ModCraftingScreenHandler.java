@@ -7,7 +7,7 @@ import com.equilibrium.block.ModBlocksRegistry;
 import com.equilibrium.block.ModBlocksRegistry2;
 import com.equilibrium.item.Metal;
 import com.equilibrium.item.Tools;
-import com.equilibrium.item.extend_item.CoinItems;
+import com.equilibrium.item.extend_item.BaseCoinItem;
 import com.equilibrium.item.tools_attribute.metal.*;
 import com.equilibrium.network.C2SClickTimesPacket;
 import com.equilibrium.tags.ModItemTags;
@@ -190,15 +190,9 @@ public class ModCraftingScreenHandler extends AbstractRecipeScreenHandler<Crafti
 //				itemStack = ItemStack.EMPTY;
 
 
-            //铜硬币至少需要足额经验才能合成
-            if(itemStack.isOf(CoinItems.COPPER_COIN) && player.totalExperience<CoinItems.COPPER_COIN_EXPERIENCE_COST && !player.isCreative())
+            if (!BaseCoinItem.canCraft(player, itemStack)) {
                 itemStack = ItemStack.EMPTY;
-
-            //铁硬币至少需要足额经验才能合成
-            if(itemStack.isOf(CoinItems.IRON_COIN) && player.totalExperience<CoinItems.IRON_COIN_EXPERIENCE_COST && !player.isCreative())
-                itemStack = ItemStack.EMPTY;
-
-
+            }
 
             if(itemStack.isOf(Items.ANVIL) && getGameBooleanRuleFromServer(ENABLE_ANVIL_LEVEL,world.getServer())){
                 itemStack = ModBlocksRegistry.IRON_ANVIL.asItem().getDefaultStack();
@@ -437,7 +431,8 @@ public class ModCraftingScreenHandler extends AbstractRecipeScreenHandler<Crafti
             ItemStack itemStack2 = slot2.getStack();
             itemStack = itemStack2.copy();
             if (slot == 0) {
-                this.context.run((world, pos) -> itemStack2.getItem().onCraftByPlayer(itemStack2, world, player));
+                // 入包前保留地图缩放等物品处理，玩家扣费由转移成功后的 onQuickTransfer 触发。
+                this.context.run((world, pos) -> itemStack2.getItem().onCraft(itemStack2, world));
                 if (!this.insertItem(itemStack2, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
