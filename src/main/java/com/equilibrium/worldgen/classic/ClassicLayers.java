@@ -3,14 +3,14 @@ package com.equilibrium.worldgen.classic;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import static com.equilibrium.worldgen.classic.ClassicBiome.*;
 
-// Adapted from Moderner Beta 4.1.10, configuredLayers11Era(0, true, true) and fractal layers (MIT).
+// Adapted from Moderner Beta 4.1.10, configuredLayers11Era and fractal layers (MIT).
 final class ClassicLayers {
     private static final ClassicBiome[] LAND = {DESERT, FOREST, HILLS, SWAMP, PLAINS, TAIGA, JUNGLE};
     private final long worldSeed;
     private final Layer result;
     private final long voronoiSeed;
 
-    ClassicLayers(long seed) {
+    ClassicLayers(long seed, boolean largeBiomes) {
         this.worldSeed = seed;
         this.voronoiSeed = this.layerSeed(10);
         Layer land = this.layer(1, (x, z, random) -> (x == 0 && z == 0) || random.next(10) == 0 ? PLAINS : OCEAN);
@@ -22,7 +22,9 @@ final class ClassicLayers {
         land = this.island(this.zoom(land, 2002, false), 3);
         land = this.island(this.zoom(land, 2003, false), 4);
         // R196 跳过蘑菇岛生成，河流和陆地从这里分支。
-        Layer rivers = this.rivers(land);
+        // 1.6.4 的巨型群系多做两次二倍缩放。河流分支还要计入山丘生成前的两层，才能与陆地对齐。
+        int biomeZooms = largeBiomes ? 6 : 4;
+        Layer rivers = this.rivers(land, biomeZooms + 2);
         Layer islands = land;
         land = this.layer(200, (x, z, random) -> {
             ClassicBiome base = islands.at(x, z);
@@ -54,7 +56,11 @@ final class ClassicLayers {
             }
             return biome;
         });
-        Layer biomes = this.smooth(this.zoom(this.zoom(land, 1002, false), 1003, false));
+        // 前两层（1000、1001）已处理岛屿和海岸。保留旧盐值，普通尺寸的存档仍按原序列生成。
+        for (int i = 2; i < biomeZooms; i++) {
+            land = this.zoom(land, 1000 + i, false);
+        }
+        Layer biomes = this.smooth(land);
         this.result = this.layer(0, (x, z, random) -> {
             ClassicBiome biome = biomes.at(x, z);
             if (biome == OCEAN || rivers.at(x, z) != RIVER) {
@@ -97,11 +103,11 @@ final class ClassicLayers {
         return this.biome(qx + (selected & 1), qz + (selected >> 1));
     }
 
-    private Layer rivers(Layer land) {
+    private Layer rivers(Layer land, int zooms) {
         // 河流分支借用两个不同的群系值标记分区，只在边界生成河道。
         Layer river = this.layer(100, (x, z, random) -> land.at(x, z) == OCEAN ? OCEAN
                 : random.next(2) == 0 ? FOREST : PLAINS);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < zooms; i++) {
             river = this.zoom(river, 1000 + i, false);
         }
         Layer regions = river;

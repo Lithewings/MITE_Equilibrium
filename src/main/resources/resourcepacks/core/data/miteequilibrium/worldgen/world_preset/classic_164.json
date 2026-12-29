@@ -4,7 +4,9 @@
       "type": "miteequilibrium:classic_164",
       "generator": {
         "type": "miteequilibrium:classic_164",
-        "biome_source": {}
+        "biome_source": {
+          "large_biomes": true
+        }
       }
     },
     "minecraft:the_nether": {

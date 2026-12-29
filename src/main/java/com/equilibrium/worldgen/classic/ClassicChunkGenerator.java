@@ -39,11 +39,12 @@ public final class ClassicChunkGenerator extends ChunkGenerator {
     static final int TERRAIN_HEIGHT = 128;
     private final ClassicBiomeSource source;
     // 在服务端提供真实种子之前，预览工具与群系源都按种子 0 取样。
-    private volatile ClassicWorld world = new ClassicWorld(0L);
+    private volatile ClassicWorld world;
 
     public ClassicChunkGenerator(ClassicBiomeSource source) {
         super(source, new ClassicFeatures());
         this.source = source;
+        this.world = new ClassicWorld(0L, source.largeBiomes());
     }
 
     @Override
@@ -59,7 +60,7 @@ public final class ClassicChunkGenerator extends ChunkGenerator {
     @Override
     public StructurePlacementCalculator createStructurePlacementCalculator(RegistryWrapper<StructureSet> structures,
                                                                            NoiseConfig noise, long seed) {
-        ClassicWorld seeded = new ClassicWorld(seed);
+        ClassicWorld seeded = new ClassicWorld(seed, this.source.largeBiomes());
         this.source.bind(seeded.layers());
         this.world = seeded;
         return super.createStructurePlacementCalculator(structures, noise, seed);
