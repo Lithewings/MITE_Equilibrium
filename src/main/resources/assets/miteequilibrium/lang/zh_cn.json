@@ -1,8 +1,8 @@
 {
-  "generator.miteequilibrium.classic_164": "经典（复古·巨型群系）",
-  "generator.miteequilibrium.classic_164_normal": "经典（复古·普通群系）",
-  "pack.miteequilibrium.core.name": "MITE:Equilibrium | 核心数据包",
-  "pack.miteequilibrium.core.description": "游戏规则、原版修改与复古群系。上方的包优先。",
+  "generator.miteequilibrium.classic_164": "经典（巨型群系）",
+  "generator.miteequilibrium.classic_164_normal": "经典（默认）",
+  "pack.miteequilibrium.core.name": "宁静核心",
+  "pack.miteequilibrium.core.description": "游戏规则、原版修改与经典群系",
   "biome.miteequilibrium.classic.ocean": "复古海洋",
   "biome.miteequilibrium.classic.plains": "复古平原",
   "biome.miteequilibrium.classic.desert": "复古沙漠",
