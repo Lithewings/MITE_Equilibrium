@@ -1,5 +1,6 @@
 {
-  "generator.miteequilibrium.classic_164": "Classic (Retro)",
+  "generator.miteequilibrium.classic_164": "Classic (Large Biomes)",
+  "generator.miteequilibrium.classic_164_normal": "Classic (Normal Biomes)",
   "pack.miteequilibrium.core.name": "MITE:Equilibrium | Core",
   "pack.miteequilibrium.core.description": "Game rules, vanilla overrides and classic biomes. Higher packs take priority.",
   "biome.miteequilibrium.classic.ocean": "Classic Ocean",

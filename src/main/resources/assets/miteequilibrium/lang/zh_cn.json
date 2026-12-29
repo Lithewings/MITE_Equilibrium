@@ -1,5 +1,6 @@
 {
-  "generator.miteequilibrium.classic_164": "经典（复古）",
+  "generator.miteequilibrium.classic_164": "经典（复古·巨型群系）",
+  "generator.miteequilibrium.classic_164_normal": "经典（复古·普通群系）",
   "pack.miteequilibrium.core.name": "MITE:Equilibrium | 核心数据包",
   "pack.miteequilibrium.core.description": "游戏规则、原版修改与复古群系。上方的包优先。",
   "biome.miteequilibrium.classic.ocean": "复古海洋",
