@@ -8,16 +8,17 @@ import net.minecraft.entity.player.PlayerEntity;
  * <p>后续死亡按死亡前等级分段：
  * <ul>
  *     <li>零级及负等级：掉落物品，扣除固定经验点。</li>
- *     <li>1～4 级：掉落物品，经验由原版处理。</li>
- *     <li>5～35 级：保留物品，等级和经验归零。</li>
- *     <li>36 级及以上：保留物品，扣级并保留经验条百分比。</li>
+ *     <li>1～5 级：掉落物品，经验由原版处理。</li>
+ *     <li>6～34 级：保留物品，回到 5 级，经验条进度归零。</li>
+ *     <li>35 级及以上：保留物品，扣级并保留经验条百分比。</li>
  * </ul>
  * 重生后的状态效果由 PlayerLevelRespawnMixin 处理。
  */
 public final class PlayerDeathPenalty {
-    // 从该等级起保留背包，并由本类结算正等级经验。
-    private static final int KEEP_INVENTORY_LEVEL = 5;
-    // 严格高于该等级才保留进度；恰好等于该等级时清零。
+    // 从 6 级起保留背包。降到 5 级后再次死亡按原版处理。
+    private static final int KEEP_INVENTORY_LEVEL = 6;
+    private static final int RESPAWN_LEVEL = 5;
+    // 从该等级起，死亡只扣固定等级并保留经验条进度。
     private static final int HIGH_LEVEL_THRESHOLD = 35;
     // 高等级死亡扣除的等级数。
     private static final int HIGH_LEVEL_PENALTY = 5;
@@ -52,12 +53,13 @@ public final class PlayerDeathPenalty {
     }
 
     private static void applyPositiveLevelPenalty(PlayerEntity player, int level) {
-        int newLevel = level > HIGH_LEVEL_THRESHOLD ? level - HIGH_LEVEL_PENALTY : 0;
-        player.experienceLevel = newLevel;
-        if (newLevel == 0) {
+        if (level >= HIGH_LEVEL_THRESHOLD) {
+            player.experienceLevel = level - HIGH_LEVEL_PENALTY;
+        } else {
+            player.experienceLevel = RESPAWN_LEVEL;
             player.experienceProgress = 0.0F;
         }
-        // 降级保留经验条百分比。总经验按新等级重算，避免保留死亡前的余额。
-        player.totalExperience = (int) PlayerExperienceCurve.calculateTotalExperience(newLevel, player.experienceProgress);
+        // 按重生后的等级和进度重算总经验，5 级空条仍有 150 点经验。
+        player.totalExperience = (int) PlayerExperienceCurve.calculateTotalExperience(player.experienceLevel, player.experienceProgress);
     }
 }
