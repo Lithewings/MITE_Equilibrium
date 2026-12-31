@@ -147,7 +147,7 @@ public class ServerCommands {
                         .executes
                                 ((context -> {
                                             if (context.getSource().getEntity() instanceof ServerPlayer serverPlayerEntity){
-                                                if(PlayerExperienceHelper.getTotalExperience(serverPlayerEntity)>=500) {
+                                                if(PlayerExperienceHelper.getAvailableExperience(serverPlayerEntity) >= 500) {
                                                     context.getSource().getServer().overworld().setWeatherParameters(6400, 0, false, false);
                                                     PlayerExperienceHelper.addExperience(serverPlayerEntity, -500);
                                                 }
@@ -239,7 +239,7 @@ public class ServerCommands {
                 Commands.literal("showxp")
                         .executes(context -> {
                             Player player = context.getSource().getPlayer();
-                            player.sendSystemMessage(Component.nullToEmpty("You have "+PlayerExperienceHelper.getTotalExperience(player)+" xp"));
+                            player.sendSystemMessage(Component.nullToEmpty("You have "+PlayerExperienceHelper.getAvailableExperience(player)+" xp"));
                             return 1;
                         })
         );
@@ -297,14 +297,14 @@ public class ServerCommands {
                                                             player.sendSystemMessage(Component.nullToEmpty("玩家间的传送功能已被禁用"));
                                                         return 0;
                                                     }
-                                                    if (entity instanceof Player player && PlayerExperienceHelper.getTotalExperience(player) >= 500) {
+                                                    if (entity instanceof Player player && PlayerExperienceHelper.getAvailableExperience(player) >= 500) {
                                                         PlayerExperienceHelper.addExperience(player, -500);
                                                         return execute(
                                                                 context.getSource(),
                                                                 Collections.singleton(context.getSource().getEntityOrException()), // 执行者
                                                                 EntityArgument.getPlayer(context, "destination") // 目标为玩家
                                                         );
-                                                    } else if (entity instanceof Player player && PlayerExperienceHelper.getTotalExperience(player) < 500) {
+                                                    } else if (entity instanceof Player player && PlayerExperienceHelper.getAvailableExperience(player) < 500) {
                                                         player.sendSystemMessage(Component.nullToEmpty("至少需要500经验值进行玩家传送"));
                                                     }
                                                     return 0;
