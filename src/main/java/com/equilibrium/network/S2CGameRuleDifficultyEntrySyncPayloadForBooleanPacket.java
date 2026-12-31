@@ -22,16 +22,19 @@ public class S2CGameRuleDifficultyEntrySyncPayloadForBooleanPacket {
         ClientPlayNetworking.registerGlobalReceiver(ID,
                 (payload, context) ->
                         context.client().execute(() -> {
-                            //接收包也要做什么?把这个新规则更新到自己的Client环境中
-                            if(!GET_ALL_ENTRY_KEY.containsKey(payload.rulesId)){
-                                OnServerInitialize.LOGGER.error("This GameRule can not be changed");
-                                return; // 重要！
+                            // 接收包后将服务端下发的难度词条同步到本地 ClientLevel
+                            GameRules.Key<GameRules.BooleanValue> booleanRuleKey = GET_ALL_ENTRY_KEY.get(payload.rulesId);
+                            if (booleanRuleKey == null) {
+                                OnServerInitialize.LOGGER.error("Unknown difficulty entry GameRule id: {}", payload.rulesId);
+                                return;
                             }
 
-                            GameRules.Key<GameRules.BooleanValue> booleanRuleKey = GET_ALL_ENTRY_KEY.get(payload.rulesId);
                             ClientLevel clientWorld = context.client().level;
+                            if (clientWorld == null) {
+                                return;
+                            }
 
-                            clientWorld.getGameRules().getRule(booleanRuleKey).set(payload.gameRuleBooleanValue,null);
+                            clientWorld.getGameRules().getRule(booleanRuleKey).set(payload.gameRuleBooleanValue, null);
 
                         }));
     }
@@ -72,9 +75,9 @@ public class S2CGameRuleDifficultyEntrySyncPayloadForBooleanPacket {
                         },
                         // 解码器
                         (FriendlyByteBuf buf) -> {
-                            String enableCraftingTimeAndLevel = buf.readUtf();
+                            String ruleId = buf.readUtf();
                             Boolean gameRuleValue = buf.readBoolean();
-                            return new S2CGameRuleSyncPayload(enableCraftingTimeAndLevel, gameRuleValue);
+                            return new S2CGameRuleSyncPayload(ruleId, gameRuleValue);
                         }
                 );
 

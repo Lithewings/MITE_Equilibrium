@@ -2,8 +2,13 @@ package com.equilibrium.difficulty_entry;
 
 import net.minecraft.world.level.GameRules;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.equilibrium.difficulty_entry.DifficultyEntryUtil.onGameRuleChangedForBoolean;
 
@@ -13,94 +18,83 @@ public class DifficultyEntryRegister {
     private static final GameRules.Category EXTRA_CATEGORY = GameRules.Category.MISC;
 
     // ---------- Basic 规则 ----------
-
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_ALWAYS_NIGHT_VISION =
-            GameRules.register("basicDisableAlwaysNightVision", BASIC_CATEGORY, GameRules.BooleanValue.create(true, (server, booleanRule) -> onGameRuleChangedForBoolean(server, booleanRule,
-                    "basicDisableAlwaysNightVision")
-            ));
-
+            registerDifficultyEntry("disableAlwaysNightVision", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_CRAFTING_TIME_AND_LEVEL =
-            GameRules.register("basicEnableCraftingTimeAndLevel", BASIC_CATEGORY, GameRules.BooleanValue.create(true, (server, booleanRule) -> onGameRuleChangedForBoolean(server, booleanRule,
-                               "basicEnableCraftingTimeAndLevel")));
+            registerDifficultyEntry("enableCraftingTimeAndLevel", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_SLOW_BREAKING_SPEED =
-            GameRules.register("basicEnableSlowBreakingSpeed", BASIC_CATEGORY, GameRules.BooleanValue.create(true, (server, booleanRule) -> onGameRuleChangedForBoolean(server, booleanRule,
-                               "basicEnableSlowBreakingSpeed")));
+            registerDifficultyEntry("enableSlowBreakingSpeed", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_CROP_ILLNESS =
-            GameRules.register("basicEnableCropIllness", BASIC_CATEGORY, GameRules.BooleanValue.create(true, (server, booleanRule) -> onGameRuleChangedForBoolean(server, booleanRule,
-                               "basicEnableCropIllness")));
+            registerDifficultyEntry("enableCropIllness", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_ADVANCE_ANIMAL_AI =
-            GameRules.register("basicEnableAdvanceAnimalAI", BASIC_CATEGORY,
-                    GameRules.BooleanValue.create(true, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "basicEnableAdvanceAnimalAI")));
+            registerDifficultyEntry("enableAdvanceAnimalAI", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_RESTRICT_VILLAGE_GEN =
-            GameRules.register("basicEnableRestrictVillageGen", BASIC_CATEGORY,
-                    GameRules.BooleanValue.create(true, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "basicEnableRestrictVillageGen")));
+            registerDifficultyEntry("enableRestrictVillageGen", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_PHYTONUTRIENT =
-            GameRules.register("basicEnablePhytonutrient", BASIC_CATEGORY,
-                    GameRules.BooleanValue.create(true, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "basicEnablePhytonutrient")));
+            registerDifficultyEntry("enablePhytonutrient", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_BLOOD_MOON_THUNDER =
-            GameRules.register("basicEnableBloodMoonThunder", BASIC_CATEGORY,
-                    GameRules.BooleanValue.create(true, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "basicEnableBloodMoonThunder")));
+            registerDifficultyEntry("enableBloodMoonThunder", BASIC_CATEGORY, true);
 
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_PLAYER_TELEPORT =
-            GameRules.register("basicDisablePlayerTeleport", BASIC_CATEGORY,
-                    GameRules.BooleanValue.create(true, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "basicDisablePlayerTeleport")));
+            registerDifficultyEntry("disablePlayerTeleport", BASIC_CATEGORY, true);
 
     // ---------- Extra 规则 ----------
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_VILLAGE_AND_PILLAGE =
-            GameRules.register("extraDisableVillageAndPillage", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraDisableVillageAndPillage")));
+            registerDifficultyEntry("disableVillageAndPillage", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_MORE_SL_DAMAGE =
-            GameRules.register("extraEnableMoreSlDamage", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableMoreSlDamage")));
+            registerDifficultyEntry("enableMoreSlDamage", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_NO_ANIMALS =
-            GameRules.register("extraEnableNoAnimals", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableNoAnimals")));
+            registerDifficultyEntry("enableNoAnimals", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_MORE_RAIN_WEATHER =
-            GameRules.register("extraEnableMoreRainWeather", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableMoreRainWeather")));
+            registerDifficultyEntry("enableMoreRainWeather", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_CROP_GROW =
-            GameRules.register("extraDisableCropGrow", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraDisableCropGrow")));
+            registerDifficultyEntry("disableCropGrow", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_UNIVERSAL_AGGRO =
-            GameRules.register("extraEnableUniversalAggro", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableUniversalAggro")));
+            registerDifficultyEntry("enableUniversalAggro", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_ANVIL_LEVEL =
-            GameRules.register("extraEnableAnvilLevel", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableAnvilLevel")));
+            registerDifficultyEntry("enableAnvilLevel", EXTRA_CATEGORY, false);
 
     public static final GameRules.Key<GameRules.BooleanValue> ENABLE_ADVANCED_ENCHANTING_TABLE =
-            GameRules.register("extraEnableAdvancedEnchantingTable", EXTRA_CATEGORY,
-                    GameRules.BooleanValue.create(false, (server, booleanRule) ->
-                            onGameRuleChangedForBoolean(server, booleanRule, "extraEnableAdvancedEnchantingTable")));
+            registerDifficultyEntry("enableAdvancedEnchantingTable", EXTRA_CATEGORY, false);
+
+    // 保持固定顺序，避免同步和遍历顺序受集合哈希影响
+    private static final List<GameRules.Key<GameRules.BooleanValue>> ORDERED_ENTRY_KEYS = List.of(
+            DISABLE_ALWAYS_NIGHT_VISION,
+            ENABLE_CRAFTING_TIME_AND_LEVEL,
+            ENABLE_SLOW_BREAKING_SPEED,
+            ENABLE_CROP_ILLNESS,
+            ENABLE_ADVANCE_ANIMAL_AI,
+            ENABLE_RESTRICT_VILLAGE_GEN,
+            ENABLE_PHYTONUTRIENT,
+            ENABLE_BLOOD_MOON_THUNDER,
+            DISABLE_PLAYER_TELEPORT,
+            DISABLE_VILLAGE_AND_PILLAGE,
+            ENABLE_MORE_SL_DAMAGE,
+            ENABLE_NO_ANIMALS,
+            ENABLE_MORE_RAIN_WEATHER,
+            DISABLE_CROP_GROW,
+            ENABLE_UNIVERSAL_AGGRO,
+            ENABLE_ANVIL_LEVEL,
+            ENABLE_ADVANCED_ENCHANTING_TABLE
+    );
 
     // ---------- 分组集合 ----------
     public static final Set<GameRules.Key<GameRules.BooleanValue>> ALL_EXTRA_ENTRY_KEYS =
-            Set.of(DISABLE_VILLAGE_AND_PILLAGE,
+            Set.of(
+                    DISABLE_VILLAGE_AND_PILLAGE,
                     ENABLE_MORE_SL_DAMAGE,
                     ENABLE_NO_ANIMALS,
                     ENABLE_MORE_RAIN_WEATHER,
@@ -123,28 +117,66 @@ public class DifficultyEntryRegister {
                     DISABLE_PLAYER_TELEPORT
             );
 
-    // ---------- 名称 -> Key 映射 ----------
-    // 供客户端网络通信同步数据使用
-    public static final Map<String, GameRules.Key<GameRules.BooleanValue>> GET_ALL_ENTRY_KEY = Map.ofEntries(
-            Map.entry("basicDisableAlwaysNightVision", DISABLE_ALWAYS_NIGHT_VISION),
-            Map.entry("basicEnableCraftingTimeAndLevel", ENABLE_CRAFTING_TIME_AND_LEVEL),
-            Map.entry("basicEnableSlowBreakingSpeed", ENABLE_SLOW_BREAKING_SPEED),
-            Map.entry("basicEnableCropIllness", ENABLE_CROP_ILLNESS),
-            Map.entry("basicEnableAdvanceAnimalAI", ENABLE_ADVANCE_ANIMAL_AI),
-            Map.entry("basicEnableRestrictVillageGen", ENABLE_RESTRICT_VILLAGE_GEN),
-            Map.entry("basicEnablePhytonutrient", ENABLE_PHYTONUTRIENT),
-            Map.entry("basicEnableBloodMoonThunder", ENABLE_BLOOD_MOON_THUNDER),
-            Map.entry("basicDisablePlayerTeleport", DISABLE_PLAYER_TELEPORT),
+    public static final Set<GameRules.Key<GameRules.BooleanValue>> ALL_THE_KEYS =
+            Stream.concat(ALL_EXTRA_ENTRY_KEYS.stream(), ALL_BASIC_ENTRY_KEYS.stream())
+                    .collect(Collectors.toUnmodifiableSet());
 
-            Map.entry("extraDisableVillageAndPillage", DISABLE_VILLAGE_AND_PILLAGE),
-            Map.entry("extraEnableMoreSlDamage", ENABLE_MORE_SL_DAMAGE),
-            Map.entry("extraEnableNoAnimals", ENABLE_NO_ANIMALS),
-            Map.entry("extraEnableMoreRainWeather", ENABLE_MORE_RAIN_WEATHER),
-            Map.entry("extraDisableCropGrow", DISABLE_CROP_GROW),
-            Map.entry("extraEnableUniversalAggro", ENABLE_UNIVERSAL_AGGRO),
-            Map.entry("extraEnableAnvilLevel", ENABLE_ANVIL_LEVEL),
-            Map.entry("extraEnableAdvancedEnchantingTable", ENABLE_ADVANCED_ENCHANTING_TABLE)
-    );
+    // ---------- 名称 -> Key 映射 ----------
+    // 直接复用已注册规则的 Key 标识，供服务端与客户端网络同步查表使用
+    public static final Map<String, GameRules.Key<GameRules.BooleanValue>> GET_ALL_ENTRY_KEY =
+            buildEntryKeyMap(ORDERED_ENTRY_KEYS);
+
+    // TODO(remove-next-version): 临时旧版 NeoForge 存档升级与旧 /gamerule 命令兼容映射，仅用于本版本迁移，下个版本连同 GameRulesMigrationMixin、ServerCommands 旧别名一并删除
+    @Deprecated(forRemoval = true)
+    public static final Map<String, GameRules.Key<GameRules.BooleanValue>> LEGACY_NEOFORGE_KEY_TO_CANONICAL =
+            buildLegacyNeoForgeKeyMap();
+
+    private static GameRules.Key<GameRules.BooleanValue> registerDifficultyEntry(
+            String ruleId,
+            GameRules.Category category,
+            boolean defaultValue) {
+        return GameRules.register(
+                ruleId,
+                category,
+                GameRules.BooleanValue.create(defaultValue, (server, booleanRule) -> {
+                    onGameRuleChangedForBoolean(server, booleanRule, ruleId);
+                })
+        );
+    }
+
+    private static Map<String, GameRules.Key<GameRules.BooleanValue>> buildEntryKeyMap(
+            List<GameRules.Key<GameRules.BooleanValue>> keys) {
+        Map<String, GameRules.Key<GameRules.BooleanValue>> entryKeyMap = new LinkedHashMap<>();
+        for (GameRules.Key<GameRules.BooleanValue> key : keys) {
+            entryKeyMap.put(key.getId(), key);
+        }
+        return Collections.unmodifiableMap(entryKeyMap);
+    }
+
+    // TODO(remove-next-version): 临时旧版 NeoForge 键映射构造器，下个版本删除
+    @Deprecated(forRemoval = true)
+    private static Map<String, GameRules.Key<GameRules.BooleanValue>> buildLegacyNeoForgeKeyMap() {
+        Map<String, GameRules.Key<GameRules.BooleanValue>> legacyKeyMap = new LinkedHashMap<>();
+        legacyKeyMap.put("basicDisableAlwaysNightVision", DISABLE_ALWAYS_NIGHT_VISION);
+        legacyKeyMap.put("basicEnableCraftingTimeAndLevel", ENABLE_CRAFTING_TIME_AND_LEVEL);
+        legacyKeyMap.put("basicEnableSlowBreakingSpeed", ENABLE_SLOW_BREAKING_SPEED);
+        legacyKeyMap.put("basicEnableCropIllness", ENABLE_CROP_ILLNESS);
+        legacyKeyMap.put("basicEnableAdvanceAnimalAI", ENABLE_ADVANCE_ANIMAL_AI);
+        legacyKeyMap.put("basicEnableRestrictVillageGen", ENABLE_RESTRICT_VILLAGE_GEN);
+        legacyKeyMap.put("basicEnablePhytonutrient", ENABLE_PHYTONUTRIENT);
+        legacyKeyMap.put("basicEnableBloodMoonThunder", ENABLE_BLOOD_MOON_THUNDER);
+        legacyKeyMap.put("basicDisablePlayerTeleport", DISABLE_PLAYER_TELEPORT);
+
+        legacyKeyMap.put("extraDisableVillageAndPillage", DISABLE_VILLAGE_AND_PILLAGE);
+        legacyKeyMap.put("extraEnableMoreSlDamage", ENABLE_MORE_SL_DAMAGE);
+        legacyKeyMap.put("extraEnableNoAnimals", ENABLE_NO_ANIMALS);
+        legacyKeyMap.put("extraEnableMoreRainWeather", ENABLE_MORE_RAIN_WEATHER);
+        legacyKeyMap.put("extraDisableCropGrow", DISABLE_CROP_GROW);
+        legacyKeyMap.put("extraEnableUniversalAggro", ENABLE_UNIVERSAL_AGGRO);
+        legacyKeyMap.put("extraEnableAnvilLevel", ENABLE_ANVIL_LEVEL);
+        legacyKeyMap.put("extraEnableAdvancedEnchantingTable", ENABLE_ADVANCED_ENCHANTING_TABLE);
+        return Collections.unmodifiableMap(legacyKeyMap);
+    }
 
     public static void initGameRules() {
 

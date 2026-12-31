@@ -1,11 +1,15 @@
 package com.equilibrium.server_and_client.server.command;
 
+import com.equilibrium.difficulty_entry.DifficultyEntryRegister;
 import com.equilibrium.player_level.PlayerExperienceHelper;
 import com.equilibrium.OnServerInitialize;
 import com.equilibrium.server_and_client.server.event.OnCraftingMetalPickAxe;
 import com.equilibrium.server_and_client.server.persistent_state.StateSaverAndLoader;
 import com.equilibrium.util.BooleanStorageUtil;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
@@ -24,6 +28,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +38,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 
 import static com.equilibrium.difficulty_entry.DifficultyEntryDisplay.showAllValuesToServerPlayer;
@@ -138,6 +144,7 @@ public class ServerCommands {
 
 
     // 注册命令的标准方式，适配 CommandDispatcher 的签名
+    @SuppressWarnings("removal")
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, Commands.CommandSelection registrationEnvironment) {
         dispatcher.register(
                 Commands.literal("sun")
@@ -313,6 +320,64 @@ public class ServerCommands {
                         )
         );
 
+        // TODO(remove-next-version): 移除旧 NeoForge /gamerule 兼容入口时删除此调用及下方 3 个标记方法
+        registerLegacyDifficultyEntryAliases(dispatcher);
+
+    }
+
+    // TODO(remove-next-version): 临时旧版 NeoForge /gamerule 兼容入口，直接读写对应的统一规则，不注册第二份状态；下个版本删除
+    @Deprecated(forRemoval = true)
+    @SuppressWarnings("removal")
+    private static void registerLegacyDifficultyEntryAliases(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> gameruleCommand = Commands.literal("gamerule")
+                .requires(source -> source.hasPermission(2));
+
+        for (Map.Entry<String, GameRules.Key<GameRules.BooleanValue>> entry
+                : DifficultyEntryRegister.LEGACY_NEOFORGE_KEY_TO_CANONICAL.entrySet()) {
+            String legacyRuleId = entry.getKey();
+            GameRules.Key<GameRules.BooleanValue> canonicalKey = entry.getValue();
+
+            gameruleCommand.then(
+                    Commands.literal(legacyRuleId)
+                            .requires(source -> source.hasPermission(2))
+                            .executes(context -> queryDifficultyEntryRule(context.getSource(), canonicalKey))
+                            .then(
+                                    Commands.argument("value", BoolArgumentType.bool())
+                                            .executes(context -> setDifficultyEntryRule(context, canonicalKey))
+                            )
+            );
+        }
+
+        dispatcher.register(gameruleCommand);
+    }
+
+    // TODO(remove-next-version): 随旧 /gamerule 兼容入口一起删除
+    @Deprecated(forRemoval = true)
+    private static int queryDifficultyEntryRule(
+            CommandSourceStack source,
+            GameRules.Key<GameRules.BooleanValue> canonicalKey) {
+        GameRules.BooleanValue rule = source.getServer().getGameRules().getRule(canonicalKey);
+        source.sendSuccess(
+                () -> Component.translatable("commands.gamerule.query", canonicalKey.getId(), rule.toString()),
+                false
+        );
+        return rule.getCommandResult();
+    }
+
+    // TODO(remove-next-version): 随旧 /gamerule 兼容入口一起删除
+    @Deprecated(forRemoval = true)
+    private static int setDifficultyEntryRule(
+            CommandContext<CommandSourceStack> context,
+            GameRules.Key<GameRules.BooleanValue> canonicalKey) {
+        CommandSourceStack source = context.getSource();
+        GameRules.BooleanValue rule = source.getServer().getGameRules().getRule(canonicalKey);
+        boolean newValue = BoolArgumentType.getBool(context, "value");
+        rule.set(newValue, source.getServer());
+        source.sendSuccess(
+                () -> Component.translatable("commands.gamerule.set", canonicalKey.getId(), rule.toString()),
+                true
+        );
+        return rule.getCommandResult();
     }
 
 }

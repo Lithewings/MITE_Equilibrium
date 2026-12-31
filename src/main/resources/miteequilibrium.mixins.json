@@ -86,6 +86,7 @@
     "vanilla_itemsmixin.tool.ShearsItemMixin",
     "vanilla_itemsmixin.tool.ShovelItemMixin",
     "world.CoreDataPackMigrationMixin",
+    "world.GameRulesMigrationMixin",
     "world.ServerWorldMixin"
   ],
   "injectors": {
